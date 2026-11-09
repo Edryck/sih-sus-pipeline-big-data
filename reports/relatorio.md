@@ -56,7 +56,7 @@ Outras decisões: `UF_ZI` é o município gestor, não a UF; a UF de residência
 
 # 4. Resultados
 
-**Q1 — Tendência.** As internações passaram de 12,4 milhões em 2022 para 14,0 milhões em 2024 (+13,4%). A série mostra queda em janeiro e fevereiro e alta de março a agosto (Figura 1). A queda em nov–dez de 2024 é, ao menos em parte, atraso de processamento: AIHs podem ser apresentadas até meses depois. A taxa bruta anual varia de 4.999 internações por 100 mil habitantes em SE a 8.030 no PR (Figura 2). Taxas baixas no Nordeste combinam com a menor cobertura da rede SUS em algumas UFs e com o fato de que parte dos moradores se interna em UFs vizinhas.
+**Q1 — Tendência.** As internações passaram de 12,4 milhões em 2022 para 14,0 milhões em 2024 (+13,4%). A série mostra queda em janeiro e fevereiro e alta de março a agosto (Figura 1). A queda em nov–dez de 2024 é, ao menos em parte, atraso de processamento: AIHs podem ser apresentadas até meses depois. A taxa bruta anual varia de 4.999 internações por 100 mil habitantes em SE a 8.030 no PR (Figura 2). Uma possível explicação para as taxas mais baixas (SE, RJ e outras) é a diferença de cobertura da rede SUS e de planos privados; o projeto não testou essa hipótese.
 
 ![Internações SUS por mês, 2022–2024](figuras/01_internacoes_mensais.png){width=95%}
 
@@ -66,7 +66,7 @@ Outras decisões: `UF_ZI` é o município gestor, não a UF; a UF de residência
 
 ![Capítulos da CID-10 com mais internações](figuras/02_capitulos_cid.png){width=85%}
 
-**Q3 — Valor aprovado.** O valor médio aprovado por internação vai de R\$ 911 (AP) a R\$ 2.089 (SC), a preços de dez/2024 (Figura 4). Sul e Sudeste concentram hospitais de alta complexidade (cardiologia, oncologia, UTI). O valor acompanha os dias de UTI (ρ = 0,46) mais do que a idade (ρ = 0,19), na correlação de Spearman sobre uma amostra de 2% (figura 5 do notebook).
+**Q3 — Valor aprovado.** O valor médio aprovado por internação vai de R\$ 911 (AP) a R\$ 2.089 (SC), a preços de dez/2024 (Figura 4). Uma hipótese, não testada aqui, é a maior oferta de procedimentos de alta complexidade no Sul e Sudeste. O valor acompanha os dias de UTI (ρ = 0,46) mais do que a idade (ρ = 0,19), na correlação de Spearman sobre uma amostra de 2% (figura 5 do notebook).
 
 ![Valor aprovado SUS médio por internação, por UF do hospital](figuras/03_valor_medio_uf_hospital.png){width=90%}
 

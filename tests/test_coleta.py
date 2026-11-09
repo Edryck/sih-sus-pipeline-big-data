@@ -109,6 +109,17 @@ def test_download_missing_month_marked(monkeypatch, tmp_path):
     assert download_rd("AC", 2099, 1, tmp_path)["status"] == "missing"
 
 
+class FlakyFTP(FakeFTP):
+    def size(self, path):
+        raise ftplib.error_temp("425 Can't open data connection.")
+
+
+def test_download_probe_error_marked_failed(monkeypatch, tmp_path):
+    monkeypatch.setattr(coleta.ftplib, "FTP", FlakyFTP)
+    monkeypatch.setattr(coleta.time, "sleep", lambda s: None)
+    assert download_rd("AC", 2022, 1, tmp_path)["status"] == "failed"
+
+
 def test_interpolate_missing_year():
     df = pd.DataFrame(
         {"cod_municipio_7": ["1", "1"], "ano": [2022, 2024], "populacao": [100, 120], "fonte": ["censo", "estimativa"]}

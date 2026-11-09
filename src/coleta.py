@@ -118,16 +118,27 @@ def download_rd(uf: str, year: int, month: int, dest_dir: Path) -> dict:
     url = f"ftp://{FTP_HOST}{RD_REMOTE}/{name}"
     local = dest_dir / name
     row = {"arquivo": name, "url": url, "status": "ok"}
-    try:
+    def probe():
         ftp = _connect()
         try:
-            remote_size = ftp.size(f"{RD_REMOTE}/{name}")
+            return ftp.size(f"{RD_REMOTE}/{name}")
         finally:
             ftp.quit()
+
+    try:
+        remote_size = probe()
     except ftplib.error_perm as e:
         if str(e).startswith("550"):
             return {**row, "status": "missing"}
-        raise
+        print(f"  falhou {name}: {e}")
+        return {**row, "status": "failed"}
+    except Exception:
+        # queda de conexão no SIZE não pode derrubar a coleta inteira
+        try:
+            remote_size = with_retry(probe)
+        except Exception as e:
+            print(f"  falhou {name}: {e}")
+            return {**row, "status": "failed"}
     if is_complete(local, remote_size):
         return {**row, "status": "skipped"}
     try:
@@ -233,12 +244,14 @@ def collect_rd(years: list[int], ufs: list[str], workers: int) -> None:
                         continue
                     status.pop(r["arquivo"], None)
                     futures.append(pool.submit(_convert, r["arquivo"]))
-        for f in futures:
-            try:
-                f.result()
-            except Exception as e:
-                print(f"  conversão falhou: {e}")
-    STATUS_FILE.write_text(json.dumps(status, indent=1, sort_keys=True))
+        try:
+            for f in futures:
+                try:
+                    f.result()
+                except Exception as e:
+                    print(f"  conversão falhou: {e}")
+        finally:
+            STATUS_FILE.write_text(json.dumps(status, indent=1, sort_keys=True))
 
 
 def write_metadata(full_scope: bool) -> pd.DataFrame:

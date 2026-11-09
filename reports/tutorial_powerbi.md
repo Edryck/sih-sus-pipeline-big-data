@@ -80,7 +80,7 @@ Permanência média = DIVIDE(SUM(fato_internacao_mensal[soma_dias_perm]), [Inter
 % fora do município = DIVIDE(SUM(fato_internacao_mensal[qtd_fora_municipio]), [Internações]) * 100
 ```
 
-Formate `Valor médio aprovado` como moeda (**Ferramentas de medida → Formato → Moeda**, R$, 2 casas). O valor é o **valor aprovado pelo SUS, a preços de dez/2024**, e não o custo real da internação. Use esse rótulo nos visuais.
+Formate `Valor médio aprovado` como moeda (**Ferramentas de medida → Formato → Moeda**, R$, 2 casas). O valor é o **valor aprovado pelo SUS, a preços de dez/2024**, e não o custo real da internação. Use esse rótulo nos visuais. O denominador inclui as 124 mil internações com valor ≤ 0 (nulo), o que baixa a média em menos de 0,4%.
 
 > **Por que a população é média por ano, e não soma?**
 > A fato é mensal, mas a população é uma foto anual. Se você somasse a população junto com os meses, 2022 entraria 12 vezes e a taxa ficaria 12× menor. `População` pega, para cada ano no filtro, a soma da população dos municípios filtrados e tira a média entre os anos. `TREATAS` aplica os anos de `dim_tempo` à coluna `ano` da população, sem precisar de relacionamento.
@@ -106,6 +106,7 @@ Porte =
 VAR p = CALCULATE(AVERAGE(populacao_municipio_ano[populacao]))
 RETURN SWITCH(TRUE(),
     dim_municipio[id_municipio] = -1, "ignorado",
+    ISBLANK(p), "sem população",
     p < 20000, "1. até 20 mil",
     p < 100000, "2. 20–100 mil",
     p < 500000, "3. 100–500 mil",
@@ -181,4 +182,4 @@ Calendario = ADDCOLUMNS(CALENDAR(DATE(2022, 1, 1), DATE(2024, 12, 31)),
    Depois: `sudo smbpasswd -a <seu_usuario>` (se ainda não tiver senha Samba), `sudo systemctl restart smbd` e `sudo ufw allow from 192.168.3.0/24 to any app Samba`.
 3. No Windows: Explorador → `\\192.168.3.154\gold` (entre com usuário e senha do Samba).
 4. Power BI: **Obter dados → Texto/CSV**, um arquivo por vez. Delimitador **Ponto e vírgula**, origem **65001: Unicode (UTF-8)** → **Transformar dados**. Confira os tipos: ids como Número inteiro e somas como Número decimal. Em `lat`/`lon` e nos valores, se a localidade trocar ponto por vírgula, use **Transformar → Tipo de dados → Usando a Localidade... → Inglês (Estados Unidos)**.
-5. A fato em CSV tem ~850 MB, e a importação leva alguns minutos. Do passo 4 da seção 4 em diante, tudo é igual.
+5. A fato em CSV tem ~850 MB, e a importação leva alguns minutos. Da seção 4 em diante, tudo é igual.

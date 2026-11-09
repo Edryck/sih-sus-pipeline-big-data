@@ -1,4 +1,5 @@
 import ftplib
+import os
 import shutil
 
 import pandas as pd
@@ -148,3 +149,17 @@ def test_municipios_keep_capitals_with_code_lists():
     assert "355030" in set(mun["cod_municipio_6"])
     assert mun.set_index("cod_municipio_6").loc["355030", "nome"] == "SAO PAULO"
     assert "110001" in set(mun["cod_municipio_6"])
+
+
+def test_failed_reconversion_drops_stale_parquet(monkeypatch, tmp_path):
+    monkeypatch.setattr(coleta, "DBC_DIR", tmp_path / "dbc")
+    monkeypatch.setattr(coleta, "RD_DIR", tmp_path / "rd")
+    out = coleta._parquet_path("RDAC2201.dbc")
+    out.parent.mkdir(parents=True)
+    out.write_bytes(b"antigo")
+    os.utime(out, (0, 0))
+    (tmp_path / "dbc").mkdir()
+    (tmp_path / "dbc" / "RDAC2201.dbc").write_bytes(b"corrompido")
+    with pytest.raises(Exception):
+        coleta._convert("RDAC2201.dbc")
+    assert not out.exists()

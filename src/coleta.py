@@ -193,6 +193,8 @@ def _convert(name: str) -> str:
     # parquet mais novo que o dbc = já convertido
     if out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
         return name
+    # sem isso, conversão falha deixa parquet velho e o metadado mostra ok
+    out.unlink(missing_ok=True)
     dbc_to_parquet(src, out)
     return name
 

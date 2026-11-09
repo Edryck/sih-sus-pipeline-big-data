@@ -19,6 +19,7 @@ def _silver(spark):
         ("2022-02", "120040", "AM", "ignorado", "ignorado", "feminino", False, False, 4, 10.0, 12.0, True),
         ("2022-02", "120040", "AM", "ignorado", "ignorado", "feminino", False, False, 1, 10.0, 12.0, False),
         ("2022-02", "120040", "AM", CAP, "20-29", "feminino", True, True, 300, 999.0, 999.0, False),
+        ("2022-02", "999999", "AM", CAP, "20-29", "feminino", False, False, 1, 10.0, 12.0, False),
     ]
     return spark.createDataFrame([r + (date(2022, 1, 1),) for r in rows], COLS)
 
@@ -35,9 +36,9 @@ def test_fact_totals_match_silver(spark, tmp_path):
     mun, geo = _aux(spark, tmp_path)
     dims = build_dims(silver, mun, geo)
     fact = build_fact(silver, dims).toPandas()
-    assert fact.qtd_internacoes.sum() == 5
+    assert fact.qtd_internacoes.sum() == 6
     assert fact.qtd_obitos.sum() == 2
-    assert fact.soma_val_tot.sum() == 170.0
+    assert fact.soma_val_tot.sum() == 180.0
     assert fact.qtd_fora_municipio.sum() == 3
     assert set(fact.id_municipio_res) == {120040, -1}
     assert fact.isna().sum()[["id_tempo", "id_cid_capitulo", "id_faixa_etaria"]].sum() == 0

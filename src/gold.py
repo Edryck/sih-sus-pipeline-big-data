@@ -56,11 +56,13 @@ def build_dims(silver: DataFrame, municipios: DataFrame, geo_path: Path) -> dict
 def build_fact(silver: DataFrame, dims: dict) -> DataFrame:
     cap = dims["dim_cid_capitulo"].select(F.col("raw").alias("cid_capitulo"), "id_cid_capitulo")
     faixa = dims["dim_faixa_etaria"].select(F.col("faixa").alias("faixa_etaria"), "id_faixa_etaria")
+    # código válido mas fora da tabela TabWin vira -1 em vez de quebrar a FK
+    mun = dims["dim_municipio"].select(F.col("cod_municipio_6").alias("munic_res"), F.col("id_municipio").alias("id_municipio_res"))
     # AIH longa permanência (IDENT=5) é continuação, não internação nova
     return (silver.filter(~F.col("longa_permanencia"))
             .withColumn("id_tempo", F.regexp_replace("ano_mes", "-", "").cast("int"))
-            .withColumn("id_municipio_res", F.when(F.col("munic_res") == "ignorado", -1)
-                        .otherwise(F.col("munic_res").cast("int")))
+            .join(F.broadcast(mun), "munic_res", "left")
+            .withColumn("id_municipio_res", F.coalesce("id_municipio_res", F.lit(-1)))
             .join(F.broadcast(cap), "cid_capitulo", "left")
             .join(F.broadcast(faixa), "faixa_etaria", "left")
             .groupBy(*GRAIN)

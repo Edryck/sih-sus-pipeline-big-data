@@ -99,8 +99,7 @@ def run(spark, bronze: Path, silver: Path, log_path: Path, anos=None, ufs=None, 
     raw_cols = [c for c in raw.columns if c not in ("ano", "uf_hospital")]
     n_raw = raw.count()
 
-    # hash de 64 bits das colunas brutas: duplicata exata = mesmo hash (colisão desprezível em 40M linhas)
-    dedup = raw.withColumn("_h", F.xxhash64(*raw_cols, "uf_hospital")).dropDuplicates(["_h"]).drop("_h")
+    dedup = raw.dropDuplicates([*raw_cols, "uf_hospital"])
     df = dedup.select("ano", "uf_hospital", *COLS)
     df = df.select("ano", "uf_hospital", *[F.col(c).alias(to_snake(c)) for c in COLS])
     sent = {to_snake(k): v for k, v in SENTINELS.items()}

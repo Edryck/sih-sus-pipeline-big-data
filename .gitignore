@@ -10,3 +10,6 @@ __pycache__/
 !reports/relatorio.pdf
 !projeto-final-descrição-da-etapa-1.pdf
 
+
+# Power BI descompactado (DataModel > 100 MB, credenciais)
+reports/pbi/

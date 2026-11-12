@@ -28,23 +28,24 @@ O RD tem 113 colunas; o bronze guarda todas, como texto. A tabela abaixo lista a
 | `MES_CMPT` | inteiro | mês de competência | 1–12 |
 | `UF_ZI` | código (6) | **município gestor** (não é UF) | código IBGE 6 dígitos; não usado como UF |
 | `N_AIH` | código (13) | número da AIH | identificador; repetições = continuação/duplicata |
-| `IDENT` | categórico | tipo de AIH | 1 = principal, 3 = continuação, 5 = longa permanência |
+| `IDENT` | categórico | tipo de AIH | 1 = normal, 5 = longa permanência, outros = ignorado (`IDENT.CNV`). Observado: só 1 e 5 |
 | `CNES` | código (7) | estabelecimento de saúde | código CNES |
 | `MUNIC_RES` | código (6) | município de residência do paciente | código IBGE 6 dígitos |
 | `MUNIC_MOV` | código (6) | município do estabelecimento | código IBGE 6 dígitos |
 | `NASC` | data `AAAAMMDD` | data de nascimento | data válida ≤ `DT_INTER` |
-| `SEXO` | categórico | sexo | 1 = masculino, 2 e 3 = feminino, 0/9 = ignorado |
+| `SEXO` | categórico | sexo | 1 = masculino, 2 e 3 = feminino, demais (0–9) = ignorado (`SEXO.CNV`). Observado: só 1 e 3 |
 | `IDADE` | inteiro | idade na unidade de `COD_IDADE` | ≥ 0 |
-| `COD_IDADE` | categórico | unidade da idade | 2 = dias, 3 = meses, 4 = anos, 5 = anos acima de 100 (centenas), 0 = ignorado |
+| `COD_IDADE` | categórico | unidade da idade | 1 = horas, 2 = dias, 3 = meses, 4 = anos, 5 = centenas de anos (`5` + `IDADE` 05 = 105 anos); 0 = inválido (`IDADEDET.CNV`). Observado: 4 (94,8%), 2, 3, 5 e 10 linhas com 0 |
 | `DT_INTER` | data `AAAAMMDD` | data de internação | data válida |
 | `DT_SAIDA` | data `AAAAMMDD` | data de saída | ≥ `DT_INTER` |
 | `DIAG_PRINC` | código CID-10 | diagnóstico principal | categoria = 3 primeiros caracteres, presente em `CID10_3D.CNV` |
 | `PROC_REA` | código (10) | procedimento realizado (SIGTAP) | código SIGTAP |
-| `CAR_INT` | categórico | caráter da internação | 01 = eletivo, 02 = urgência, 03–06 = acidentes/lesões, 99 = ignorado |
+| `CAR_INT` | categórico | caráter da internação | 01 = eletivo, 02 = urgência, 03 = acidente no trabalho, 04 = acidente de trajeto, 05 = outros acidentes de trânsito, 06 = outras lesões/envenenamentos (`CARATEND.CNV`); outro código = ignorado. Observado: só 01–06 |
 | `DIAS_PERM` | inteiro | dias de permanência | ≥ 0 |
 | `UTI_MES_TO` | inteiro | dias de UTI no mês | ≥ 0 |
 | `VAL_TOT` | decimal (R$) | **valor aprovado/reembolsado pelo SUS** (nominal, não é custo real) | ≥ 0 |
 | `MORTE` | categórico | óbito durante a internação | 0 = não, 1 = sim |
+| `RACA_COR` | categórico | raça/cor | 01 = branca, 02 = preta, 03 = parda, 04 = amarela, 05 = indígena, demais (ex.: 99) = sem informação (`RACACOR.CNV`) |
 
 ## Variáveis derivadas (silver)
 
@@ -64,4 +65,4 @@ O RD tem 113 colunas; o bronze guarda todas, como texto. A tabela abaixo lista a
 | `longa_permanencia` | booleano | `IDENT` = 5 |
 | `outlier_val_tot`, `outlier_dias_perm` | booleano | fora de 1,5 × IQR dentro do procedimento |
 
-*Os domínios de `SEXO`, `CAR_INT` e `COD_IDADE` precisam ser conferidos linha a linha com o PDF do layout. A EDA mede quanto dos dados cai fora deles.*
+*Tipos e tamanhos conferidos com o `IT_SIHSUS_1603.pdf`. O PDF não lista os códigos; os domínios vêm das tabelas de conversão oficiais do TabWin (`TAB_SIH.zip`, pasta `CNV/`), e as contagens "observado" vêm do bronze completo (40.048.092 linhas). O TabWin aceita idade até 130 anos; a limpeza usa um corte mais conservador (> 120 = ignorado, 444 linhas).*

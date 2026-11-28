@@ -1,0 +1,673 @@
+== Physical Plan ==
+AdaptiveSparkPlan (112)
++- Exchange (111)
+   +- Project (110)
+      +- BroadcastHashJoin LeftOuter BuildRight (109)
+         :- Project (74)
+         :  +- BroadcastHashJoin LeftOuter BuildRight (73)
+         :     :- Project (38)
+         :     :  +- BroadcastHashJoin LeftOuter BuildRight (37)
+         :     :     :- Project (33)
+         :     :     :  +- BroadcastHashJoin LeftOuter BuildRight (32)
+         :     :     :     :- Project (27)
+         :     :     :     :  +- BroadcastHashJoin LeftOuter BuildRight (26)
+         :     :     :     :     :- Project (21)
+         :     :     :     :     :  +- BroadcastHashJoin LeftOuter BuildRight (20)
+         :     :     :     :     :     :- Project (15)
+         :     :     :     :     :     :  +- Project (14)
+         :     :     :     :     :     :     +- Project (13)
+         :     :     :     :     :     :        +- Project (12)
+         :     :     :     :     :     :           +- InMemoryTableScan (1)
+         :     :     :     :     :     :                 +- InMemoryRelation (2)
+         :     :     :     :     :     :                       +- AdaptiveSparkPlan (11)
+                                                                  +- == Final Plan ==
+                                                                     ResultQueryStage (9)
+                                                                     +- HashAggregate (8)
+                                                                        +- ShuffleQueryStage (7), Statistics(sizeInBytes=83.2 MiB, rowCount=4.87E+4)
+                                                                           +- Exchange (6)
+                                                                              +- HashAggregate (5)
+                                                                                 +- Project (4)
+                                                                                    +- Scan parquet  (3)
+                                                                  +- == Initial Plan ==
+                                                                     HashAggregate (10)
+                                                                     +- Exchange (6)
+                                                                        +- HashAggregate (5)
+                                                                           +- Project (4)
+                                                                              +- Scan parquet  (3)
+         :     :     :     :     :     +- BroadcastExchange (19)
+         :     :     :     :     :        +- Project (18)
+         :     :     :     :     :           +- Filter (17)
+         :     :     :     :     :              +- Scan parquet  (16)
+         :     :     :     :     +- BroadcastExchange (25)
+         :     :     :     :        +- Project (24)
+         :     :     :     :           +- Filter (23)
+         :     :     :     :              +- Scan parquet  (22)
+         :     :     :     +- BroadcastExchange (31)
+         :     :     :        +- Project (30)
+         :     :     :           +- Filter (29)
+         :     :     :              +- Scan parquet  (28)
+         :     :     +- BroadcastExchange (36)
+         :     :        +- Filter (35)
+         :     :           +- Scan ExistingRDD (34)
+         :     +- BroadcastExchange (72)
+         :        +- Project (71)
+         :           +- ObjectHashAggregate (70)
+         :              +- Exchange (69)
+         :                 +- ObjectHashAggregate (68)
+         :                    +- Project (67)
+         :                       +- BroadcastHashJoin LeftOuter BuildRight (66)
+         :                          :- Project (61)
+         :                          :  +- BroadcastHashJoin LeftOuter BuildRight (60)
+         :                          :     :- Project (55)
+         :                          :     :  +- BroadcastHashJoin LeftOuter BuildRight (54)
+         :                          :     :     :- Project (49)
+         :                          :     :     :  +- BroadcastHashJoin LeftOuter BuildRight (48)
+         :                          :     :     :     :- Project (43)
+         :                          :     :     :     :  +- Project (42)
+         :                          :     :     :     :     +- Filter (41)
+         :                          :     :     :     :        +- InMemoryTableScan (39)
+         :                          :     :     :     :              +- InMemoryRelation (40)
+         :                          :     :     :     :                    +- AdaptiveSparkPlan (11)
+                                                                              +- == Final Plan ==
+                                                                                 ResultQueryStage (9)
+                                                                                 +- HashAggregate (8)
+                                                                                    +- ShuffleQueryStage (7), Statistics(sizeInBytes=83.2 MiB, rowCount=4.87E+4)
+                                                                                       +- Exchange (6)
+                                                                                          +- HashAggregate (5)
+                                                                                             +- Project (4)
+                                                                                                +- Scan parquet  (3)
+                                                                              +- == Initial Plan ==
+                                                                                 HashAggregate (10)
+                                                                                 +- Exchange (6)
+                                                                                    +- HashAggregate (5)
+                                                                                       +- Project (4)
+                                                                                          +- Scan parquet  (3)
+         :                          :     :     :     +- BroadcastExchange (47)
+         :                          :     :     :        +- Project (46)
+         :                          :     :     :           +- Filter (45)
+         :                          :     :     :              +- Scan parquet  (44)
+         :                          :     :     +- BroadcastExchange (53)
+         :                          :     :        +- Project (52)
+         :                          :     :           +- Filter (51)
+         :                          :     :              +- Scan parquet  (50)
+         :                          :     +- BroadcastExchange (59)
+         :                          :        +- Project (58)
+         :                          :           +- Filter (57)
+         :                          :              +- Scan parquet  (56)
+         :                          +- BroadcastExchange (65)
+         :                             +- Project (64)
+         :                                +- Filter (63)
+         :                                   +- Scan ExistingRDD (62)
+         +- BroadcastExchange (108)
+            +- Project (107)
+               +- ObjectHashAggregate (106)
+                  +- Exchange (105)
+                     +- ObjectHashAggregate (104)
+                        +- Project (103)
+                           +- BroadcastHashJoin LeftOuter BuildRight (102)
+                              :- Project (97)
+                              :  +- BroadcastHashJoin LeftOuter BuildRight (96)
+                              :     :- Project (91)
+                              :     :  +- BroadcastHashJoin LeftOuter BuildRight (90)
+                              :     :     :- Project (85)
+                              :     :     :  +- BroadcastHashJoin LeftOuter BuildRight (84)
+                              :     :     :     :- Project (79)
+                              :     :     :     :  +- Project (78)
+                              :     :     :     :     +- Filter (77)
+                              :     :     :     :        +- InMemoryTableScan (75)
+                              :     :     :     :              +- InMemoryRelation (76)
+                              :     :     :     :                    +- AdaptiveSparkPlan (11)
+                                                                        +- == Final Plan ==
+                                                                           ResultQueryStage (9)
+                                                                           +- HashAggregate (8)
+                                                                              +- ShuffleQueryStage (7), Statistics(sizeInBytes=83.2 MiB, rowCount=4.87E+4)
+                                                                                 +- Exchange (6)
+                                                                                    +- HashAggregate (5)
+                                                                                       +- Project (4)
+                                                                                          +- Scan parquet  (3)
+                                                                        +- == Initial Plan ==
+                                                                           HashAggregate (10)
+                                                                           +- Exchange (6)
+                                                                              +- HashAggregate (5)
+                                                                                 +- Project (4)
+                                                                                    +- Scan parquet  (3)
+                              :     :     :     +- BroadcastExchange (83)
+                              :     :     :        +- Project (82)
+                              :     :     :           +- Filter (81)
+                              :     :     :              +- Scan parquet  (80)
+                              :     :     +- BroadcastExchange (89)
+                              :     :        +- Project (88)
+                              :     :           +- Filter (87)
+                              :     :              +- Scan parquet  (86)
+                              :     +- BroadcastExchange (95)
+                              :        +- Project (94)
+                              :           +- Filter (93)
+                              :              +- Scan parquet  (92)
+                              +- BroadcastExchange (101)
+                                 +- Project (100)
+                                    +- Filter (99)
+                                       +- Scan ExistingRDD (98)
+
+
+(1) InMemoryTableScan
+Output [23]: [ANO_CMPT#3, CAR_INT#57, CNES#76, COD_IDADE#51, DIAG_PRINC#42, DIAS_PERM#53, DT_INTER#40, DT_SAIDA#41, IDADE#52, IDENT#8, MES_CMPT#4, MORTE#54, MUNIC_MOV#50, MUNIC_RES#10, NASC#11, N_AIH#7, PROC_REA#25, RACA_COR#85, SEXO#12, UTI_MES_TO#16, VAL_TOT#37, ano#119, uf_hospital#120]
+Arguments: [ANO_CMPT#3, CAR_INT#57, CNES#76, COD_IDADE#51, DIAG_PRINC#42, DIAS_PERM#53, DT_INTER#40, DT_SAIDA#41, IDADE#52, IDENT#8, MES_CMPT#4, MORTE#54, MUNIC_MOV#50, MUNIC_RES#10, NASC#11, N_AIH#7, PROC_REA#25, RACA_COR#85, SEXO#12, UTI_MES_TO#16, VAL_TOT#37, ano#119, uf_hospital#120]
+
+(2) InMemoryRelation
+Arguments: [ano#119, uf_hospital#120, ANO_CMPT#3, MES_CMPT#4, MUNIC_RES#10, MUNIC_MOV#50, NASC#11, SEXO#12, IDADE#52, COD_IDADE#51, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, PROC_REA#25, CAR_INT#57, DIAS_PERM#53, UTI_MES_TO#16, VAL_TOT#37, MORTE#54, CNES#76, N_AIH#7, IDENT#8, RACA_COR#85], StorageLevel(disk, 1 replicas)
+
+(3) Scan parquet 
+Output [114]: [UF_ZI#2, ANO_CMPT#3, MES_CMPT#4, ESPEC#5, CGC_HOSP#6, N_AIH#7, IDENT#8, CEP#9, MUNIC_RES#10, NASC#11, SEXO#12, UTI_MES_IN#13, UTI_MES_AN#14, UTI_MES_AL#15, UTI_MES_TO#16, MARCA_UTI#17, UTI_INT_IN#18, UTI_INT_AN#19, UTI_INT_AL#20, UTI_INT_TO#21, DIAR_ACOM#22, QT_DIARIAS#23, PROC_SOLIC#24, PROC_REA#25, VAL_SH#26, VAL_SP#27, VAL_SADT#28, VAL_RN#29, VAL_ACOMP#30, VAL_ORTP#31, VAL_SANGUE#32, VAL_SADTSR#33, VAL_TRANSP#34, VAL_OBSANG#35, VAL_PED1AC#36, VAL_TOT#37, VAL_UTI#38, US_TOT#39, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, DIAG_SECUN#43, COBRANCA#44, NATUREZA#45, NAT_JUR#46, GESTAO#47, RUBRICA#48, IND_VDRL#49, MUNIC_MOV#50, COD_IDADE#51, IDADE#52, DIAS_PERM#53, MORTE#54, NACIONAL#55, NUM_PROC#56, CAR_INT#57, TOT_PT_SP#58, CPF_AUT#59, HOMONIMO#60, NUM_FILHOS#61, INSTRU#62, CID_NOTIF#63, CONTRACEP1#64, CONTRACEP2#65, GESTRISCO#66, INSC_PN#67, SEQ_AIH5#68, CBOR#69, CNAER#70, VINCPREV#71, GESTOR_COD#72, GESTOR_TP#73, GESTOR_CPF#74, GESTOR_DT#75, CNES#76, CNPJ_MANT#77, INFEHOSP#78, CID_ASSO#79, CID_MORTE#80, COMPLEX#81, FINANC#82, FAEC_TP#83, REGCT#84, RACA_COR#85, ETNIA#86, SEQUENCIA#87, REMESSA#88, AUD_JUST#89, SIS_JUST#90, VAL_SH_FED#91, VAL_SP_FED#92, VAL_SH_GES#93, VAL_SP_GES#94, VAL_UCI#95, MARCA_UCI#96, DIAGSEC1#97, DIAGSEC2#98, DIAGSEC3#99, DIAGSEC4#100, DIAGSEC5#101, DIAGSEC6#102, DIAGSEC7#103, DIAGSEC8#104, DIAGSEC9#105, TPDISEC1#106, TPDISEC2#107, TPDISEC3#108, TPDISEC4#109, TPDISEC5#110, TPDISEC6#111, TPDISEC7#112, TPDISEC8#113, TPDISEC9#114, uf#117]
+Batched: false
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/sih_rd/ano=2021]
+PartitionFilters: [isnotnull(uf#117), (uf#117 = AC)]
+ReadSchema: struct<UF_ZI:string,ANO_CMPT:string,MES_CMPT:string,ESPEC:string,CGC_HOSP:string,N_AIH:string,IDENT:string,CEP:string,MUNIC_RES:string,NASC:string,SEXO:string,UTI_MES_IN:string,UTI_MES_AN:string,UTI_MES_AL:string,UTI_MES_TO:string,MARCA_UTI:string,UTI_INT_IN:string,UTI_INT_AN:string,UTI_INT_AL:string,UTI_INT_TO:string,DIAR_ACOM:string,QT_DIARIAS:string,PROC_SOLIC:string,PROC_REA:string,VAL_SH:string,VAL_SP:string,VAL_SADT:string,VAL_RN:string,VAL_ACOMP:string,VAL_ORTP:string,VAL_SANGUE:string,VAL_SADTSR:string,VAL_TRANSP:string,VAL_OBSANG:string,VAL_PED1AC:string,VAL_TOT:string,VAL_UTI:string,US_TOT:string,DT_INTER:string,DT_SAIDA:string,DIAG_PRINC:string,DIAG_SECUN:string,COBRANCA:string,NATUREZA:string,NAT_JUR:string,GESTAO:string,RUBRICA:string,IND_VDRL:string,MUNIC_MOV:string,COD_IDADE:string,IDADE:string,DIAS_PERM:string,MORTE:string,NACIONAL:string,NUM_PROC:string,CAR_INT:string,TOT_PT_SP:string,CPF_AUT:string,HOMONIMO:string,NUM_FILHOS:string,INSTRU:string,CID_NOTIF:string,CONTRACEP1:string,CONTRACEP2:string,GESTRISCO:string,INSC_PN:string,SEQ_AIH5:string,CBOR:string,CNAER:string,VINCPREV:string,GESTOR_COD:string,GESTOR_TP:string,GESTOR_CPF:string,GESTOR_DT:string,CNES:string,CNPJ_MANT:string,INFEHOSP:string,CID_ASSO:string,CID_MORTE:string,COMPLEX:string,FINANC:string,FAEC_TP:string,REGCT:string,RACA_COR:string,ETNIA:string,SEQUENCIA:string,REMESSA:string,AUD_JUST:string,SIS_JUST:string,VAL_SH_FED:string,VAL_SP_FED:string,VAL_SH_GES:string,VAL_SP_GES:string,VAL_UCI:string,MARCA_UCI:string,DIAGSEC1:string,DIAGSEC2:string,DIAGSEC3:string,DIAGSEC4:string,DIAGSEC5:string,DIAGSEC6:string,DIAGSEC7:string,DIAGSEC8:string,DIAGSEC9:string,TPDISEC1:string,TPDISEC2:string,TPDISEC3:string,TPDISEC4:string,TPDISEC5:string,TPDISEC6:string,TPDISEC7:string,TPDISEC8:string,TPDISEC9:string>
+
+(4) Project
+Output [114]: [UF_ZI#2, ANO_CMPT#3, MES_CMPT#4, ESPEC#5, CGC_HOSP#6, N_AIH#7, IDENT#8, CEP#9, MUNIC_RES#10, NASC#11, SEXO#12, UTI_MES_IN#13, UTI_MES_AN#14, UTI_MES_AL#15, UTI_MES_TO#16, MARCA_UTI#17, UTI_INT_IN#18, UTI_INT_AN#19, UTI_INT_AL#20, UTI_INT_TO#21, DIAR_ACOM#22, QT_DIARIAS#23, PROC_SOLIC#24, PROC_REA#25, VAL_SH#26, VAL_SP#27, VAL_SADT#28, VAL_RN#29, VAL_ACOMP#30, VAL_ORTP#31, VAL_SANGUE#32, VAL_SADTSR#33, VAL_TRANSP#34, VAL_OBSANG#35, VAL_PED1AC#36, VAL_TOT#37, VAL_UTI#38, US_TOT#39, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, DIAG_SECUN#43, COBRANCA#44, NATUREZA#45, NAT_JUR#46, GESTAO#47, RUBRICA#48, IND_VDRL#49, MUNIC_MOV#50, COD_IDADE#51, IDADE#52, DIAS_PERM#53, MORTE#54, NACIONAL#55, NUM_PROC#56, CAR_INT#57, TOT_PT_SP#58, CPF_AUT#59, HOMONIMO#60, NUM_FILHOS#61, INSTRU#62, CID_NOTIF#63, CONTRACEP1#64, CONTRACEP2#65, GESTRISCO#66, INSC_PN#67, SEQ_AIH5#68, CBOR#69, CNAER#70, VINCPREV#71, GESTOR_COD#72, GESTOR_TP#73, GESTOR_CPF#74, GESTOR_DT#75, CNES#76, CNPJ_MANT#77, INFEHOSP#78, CID_ASSO#79, CID_MORTE#80, COMPLEX#81, FINANC#82, FAEC_TP#83, REGCT#84, RACA_COR#85, ETNIA#86, SEQUENCIA#87, REMESSA#88, AUD_JUST#89, SIS_JUST#90, VAL_SH_FED#91, VAL_SP_FED#92, VAL_SH_GES#93, VAL_SP_GES#94, VAL_UCI#95, MARCA_UCI#96, DIAGSEC1#97, DIAGSEC2#98, DIAGSEC3#99, DIAGSEC4#100, DIAGSEC5#101, DIAGSEC6#102, DIAGSEC7#103, DIAGSEC8#104, DIAGSEC9#105, TPDISEC1#106, TPDISEC2#107, TPDISEC3#108, TPDISEC4#109, TPDISEC5#110, TPDISEC6#111, TPDISEC7#112, TPDISEC8#113, TPDISEC9#114, uf#117 AS uf_hospital#120]
+Input [114]: [UF_ZI#2, ANO_CMPT#3, MES_CMPT#4, ESPEC#5, CGC_HOSP#6, N_AIH#7, IDENT#8, CEP#9, MUNIC_RES#10, NASC#11, SEXO#12, UTI_MES_IN#13, UTI_MES_AN#14, UTI_MES_AL#15, UTI_MES_TO#16, MARCA_UTI#17, UTI_INT_IN#18, UTI_INT_AN#19, UTI_INT_AL#20, UTI_INT_TO#21, DIAR_ACOM#22, QT_DIARIAS#23, PROC_SOLIC#24, PROC_REA#25, VAL_SH#26, VAL_SP#27, VAL_SADT#28, VAL_RN#29, VAL_ACOMP#30, VAL_ORTP#31, VAL_SANGUE#32, VAL_SADTSR#33, VAL_TRANSP#34, VAL_OBSANG#35, VAL_PED1AC#36, VAL_TOT#37, VAL_UTI#38, US_TOT#39, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, DIAG_SECUN#43, COBRANCA#44, NATUREZA#45, NAT_JUR#46, GESTAO#47, RUBRICA#48, IND_VDRL#49, MUNIC_MOV#50, COD_IDADE#51, IDADE#52, DIAS_PERM#53, MORTE#54, NACIONAL#55, NUM_PROC#56, CAR_INT#57, TOT_PT_SP#58, CPF_AUT#59, HOMONIMO#60, NUM_FILHOS#61, INSTRU#62, CID_NOTIF#63, CONTRACEP1#64, CONTRACEP2#65, GESTRISCO#66, INSC_PN#67, SEQ_AIH5#68, CBOR#69, CNAER#70, VINCPREV#71, GESTOR_COD#72, GESTOR_TP#73, GESTOR_CPF#74, GESTOR_DT#75, CNES#76, CNPJ_MANT#77, INFEHOSP#78, CID_ASSO#79, CID_MORTE#80, COMPLEX#81, FINANC#82, FAEC_TP#83, REGCT#84, RACA_COR#85, ETNIA#86, SEQUENCIA#87, REMESSA#88, AUD_JUST#89, SIS_JUST#90, VAL_SH_FED#91, VAL_SP_FED#92, VAL_SH_GES#93, VAL_SP_GES#94, VAL_UCI#95, MARCA_UCI#96, DIAGSEC1#97, DIAGSEC2#98, DIAGSEC3#99, DIAGSEC4#100, DIAGSEC5#101, DIAGSEC6#102, DIAGSEC7#103, DIAGSEC8#104, DIAGSEC9#105, TPDISEC1#106, TPDISEC2#107, TPDISEC3#108, TPDISEC4#109, TPDISEC5#110, TPDISEC6#111, TPDISEC7#112, TPDISEC8#113, TPDISEC9#114, uf#117]
+
+(5) HashAggregate
+Input [114]: [UF_ZI#2, ANO_CMPT#3, MES_CMPT#4, ESPEC#5, CGC_HOSP#6, N_AIH#7, IDENT#8, CEP#9, MUNIC_RES#10, NASC#11, SEXO#12, UTI_MES_IN#13, UTI_MES_AN#14, UTI_MES_AL#15, UTI_MES_TO#16, MARCA_UTI#17, UTI_INT_IN#18, UTI_INT_AN#19, UTI_INT_AL#20, UTI_INT_TO#21, DIAR_ACOM#22, QT_DIARIAS#23, PROC_SOLIC#24, PROC_REA#25, VAL_SH#26, VAL_SP#27, VAL_SADT#28, VAL_RN#29, VAL_ACOMP#30, VAL_ORTP#31, VAL_SANGUE#32, VAL_SADTSR#33, VAL_TRANSP#34, VAL_OBSANG#35, VAL_PED1AC#36, VAL_TOT#37, VAL_UTI#38, US_TOT#39, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, DIAG_SECUN#43, COBRANCA#44, NATUREZA#45, NAT_JUR#46, GESTAO#47, RUBRICA#48, IND_VDRL#49, MUNIC_MOV#50, COD_IDADE#51, IDADE#52, DIAS_PERM#53, MORTE#54, NACIONAL#55, NUM_PROC#56, CAR_INT#57, TOT_PT_SP#58, CPF_AUT#59, HOMONIMO#60, NUM_FILHOS#61, INSTRU#62, CID_NOTIF#63, CONTRACEP1#64, CONTRACEP2#65, GESTRISCO#66, INSC_PN#67, SEQ_AIH5#68, CBOR#69, CNAER#70, VINCPREV#71, GESTOR_COD#72, GESTOR_TP#73, GESTOR_CPF#74, GESTOR_DT#75, CNES#76, CNPJ_MANT#77, INFEHOSP#78, CID_ASSO#79, CID_MORTE#80, COMPLEX#81, FINANC#82, FAEC_TP#83, REGCT#84, RACA_COR#85, ETNIA#86, SEQUENCIA#87, REMESSA#88, AUD_JUST#89, SIS_JUST#90, VAL_SH_FED#91, VAL_SP_FED#92, VAL_SH_GES#93, VAL_SP_GES#94, VAL_UCI#95, MARCA_UCI#96, DIAGSEC1#97, DIAGSEC2#98, DIAGSEC3#99, DIAGSEC4#100, DIAGSEC5#101, DIAGSEC6#102, DIAGSEC7#103, DIAGSEC8#104, DIAGSEC9#105, TPDISEC1#106, TPDISEC2#107, TPDISEC3#108, TPDISEC4#109, TPDISEC5#110, TPDISEC6#111, TPDISEC7#112, TPDISEC8#113, TPDISEC9#114, uf_hospital#120]
+Keys [114]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40]
+Functions [1]: [partial_first(2021, false)]
+Aggregate Attributes [2]: [first#242, valueSet#243]
+Results [116]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40, first#244, valueSet#245]
+
+(6) Exchange
+Input [116]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40, first#244, valueSet#245]
+Arguments: hashpartitioning(TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, ... 90 more fields), ENSURE_REQUIREMENTS, [plan_id=64]
+
+(7) ShuffleQueryStage
+Output [116]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40, first#244, valueSet#245]
+Arguments: 0
+
+(8) HashAggregate
+Input [116]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40, first#244, valueSet#245]
+Keys [114]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40]
+Functions [1]: [first(2021, false)]
+Aggregate Attributes [1]: [first(2021)()#240]
+Results [23]: [first(2021)()#240 AS ano#241, uf_hospital#120, ANO_CMPT#3, MES_CMPT#4, MUNIC_RES#10, MUNIC_MOV#50, NASC#11, SEXO#12, IDADE#52, COD_IDADE#51, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, PROC_REA#25, CAR_INT#57, DIAS_PERM#53, UTI_MES_TO#16, VAL_TOT#37, MORTE#54, CNES#76, N_AIH#7, IDENT#8, RACA_COR#85]
+
+(9) ResultQueryStage
+Output [23]: [ano#241, uf_hospital#120, ANO_CMPT#3, MES_CMPT#4, MUNIC_RES#10, MUNIC_MOV#50, NASC#11, SEXO#12, IDADE#52, COD_IDADE#51, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, PROC_REA#25, CAR_INT#57, DIAS_PERM#53, UTI_MES_TO#16, VAL_TOT#37, MORTE#54, CNES#76, N_AIH#7, IDENT#8, RACA_COR#85]
+Arguments: 1
+
+(10) HashAggregate
+Input [116]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40, first#244, valueSet#245]
+Keys [114]: [TPDISEC1#106, DIAGSEC7#103, UTI_INT_AL#20, VAL_SADTSR#33, TPDISEC8#113, REGCT#84, DIAGSEC5#101, VAL_SADT#28, MUNIC_RES#10, UTI_MES_AN#14, GESTAO#47, uf_hospital#120, TPDISEC9#114, RACA_COR#85, DIAGSEC3#99, US_TOT#39, VAL_SH_FED#91, UF_ZI#2, AUD_JUST#89, GESTOR_COD#72, VAL_PED1AC#36, CID_MORTE#80, PROC_REA#25, VAL_ACOMP#30, VAL_SP#27, PROC_SOLIC#24, IND_VDRL#49, COBRANCA#44, TPDISEC4#109, CID_NOTIF#63, SEQUENCIA#87, MORTE#54, CEP#9, CAR_INT#57, QT_DIARIAS#23, GESTRISCO#66, VAL_SH#26, UTI_MES_IN#13, DIAG_SECUN#43, UTI_INT_TO#21, CNES#76, VAL_SP_GES#94, FINANC#82, VINCPREV#71, DIAR_ACOM#22, VAL_UTI#38, VAL_SP_FED#92, DIAG_PRINC#42, VAL_TRANSP#34, VAL_TOT#37, DT_SAIDA#41, TOT_PT_SP#58, GESTOR_DT#75, CGC_HOSP#6, COMPLEX#81, TPDISEC5#110, CNAER#70, SEQ_AIH5#68, VAL_RN#29, DIAGSEC2#98, CNPJ_MANT#77, NACIONAL#55, UTI_INT_AN#19, SEXO#12, VAL_UCI#95, FAEC_TP#83, NAT_JUR#46, MES_CMPT#4, ESPEC#5, NATUREZA#45, CONTRACEP2#65, SIS_JUST#90, MUNIC_MOV#50, CPF_AUT#59, UTI_MES_AL#15, TPDISEC6#111, DIAGSEC1#97, VAL_SH_GES#93, NASC#11, DIAGSEC8#104, ETNIA#86, TPDISEC2#107, INSC_PN#67, VAL_OBSANG#35, NUM_PROC#56, DIAGSEC6#102, GESTOR_CPF#74, VAL_ORTP#31, RUBRICA#48, DIAGSEC4#100, TPDISEC7#112, MARCA_UCI#96, CID_ASSO#79, IDADE#52, DIAS_PERM#53, HOMONIMO#60, INFEHOSP#78, IDENT#8, COD_IDADE#51, UTI_MES_TO#16, NUM_FILHOS#61, N_AIH#7, INSTRU#62, UTI_INT_IN#18, ANO_CMPT#3, GESTOR_TP#73, REMESSA#88, DIAGSEC9#105, CBOR#69, CONTRACEP1#64, MARCA_UTI#17, TPDISEC3#108, VAL_SANGUE#32, DT_INTER#40]
+Functions [1]: [first(2021, false)]
+Aggregate Attributes [1]: [first(2021)()#240]
+Results [23]: [first(2021)()#240 AS ano#241, uf_hospital#120, ANO_CMPT#3, MES_CMPT#4, MUNIC_RES#10, MUNIC_MOV#50, NASC#11, SEXO#12, IDADE#52, COD_IDADE#51, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, PROC_REA#25, CAR_INT#57, DIAS_PERM#53, UTI_MES_TO#16, VAL_TOT#37, MORTE#54, CNES#76, N_AIH#7, IDENT#8, RACA_COR#85]
+
+(11) AdaptiveSparkPlan
+Output [23]: [ano#241, uf_hospital#120, ANO_CMPT#3, MES_CMPT#4, MUNIC_RES#10, MUNIC_MOV#50, NASC#11, SEXO#12, IDADE#52, COD_IDADE#51, DT_INTER#40, DT_SAIDA#41, DIAG_PRINC#42, PROC_REA#25, CAR_INT#57, DIAS_PERM#53, UTI_MES_TO#16, VAL_TOT#37, MORTE#54, CNES#76, N_AIH#7, IDENT#8, RACA_COR#85]
+Arguments: isFinalPlan=true
+
+(12) Project
+Output [23]: [ano#119, uf_hospital#120, cast(ANO_CMPT#3 as smallint) AS ano_cmpt#1010, cast(MES_CMPT#4 as tinyint) AS mes_cmpt#1011, MUNIC_RES#10 AS munic_res#965, MUNIC_MOV#50 AS munic_mov#966, NASC#11 AS nasc#967, CASE WHEN (trim(SEXO#12, None) IN (0,9) OR (trim(SEXO#12, None) = )) THEN null ELSE SEXO#12 END AS sexo#984, IDADE#52 AS idade#969, CASE WHEN ((trim(COD_IDADE#51, None) = 0) OR (trim(COD_IDADE#51, None) = )) THEN null ELSE COD_IDADE#51 END AS cod_idade#985, DT_INTER#40 AS dt_inter#971, DT_SAIDA#41 AS dt_saida#972, DIAG_PRINC#42 AS diag_princ#973, PROC_REA#25 AS proc_rea#974, CASE WHEN ((trim(CAR_INT#57, None) = 99) OR (trim(CAR_INT#57, None) = )) THEN null ELSE CAR_INT#57 END AS car_int#987, DIAS_PERM#53 AS dias_perm#976, UTI_MES_TO#16 AS uti_mes_to#977, VAL_TOT#37 AS val_tot#978, MORTE#54 AS morte#979, CASE WHEN ((trim(CNES#76, None) = 0000000) OR (trim(CNES#76, None) = )) THEN null ELSE CNES#76 END AS cnes#988, N_AIH#7 AS n_aih#981, IDENT#8 AS ident#982, CASE WHEN ((trim(RACA_COR#85, None) = 99) OR (trim(RACA_COR#85, None) = )) THEN null ELSE RACA_COR#85 END AS raca_cor#986]
+Input [23]: [ANO_CMPT#3, CAR_INT#57, CNES#76, COD_IDADE#51, DIAG_PRINC#42, DIAS_PERM#53, DT_INTER#40, DT_SAIDA#41, IDADE#52, IDENT#8, MES_CMPT#4, MORTE#54, MUNIC_MOV#50, MUNIC_RES#10, NASC#11, N_AIH#7, PROC_REA#25, RACA_COR#85, SEXO#12, UTI_MES_TO#16, VAL_TOT#37, ano#119, uf_hospital#120]
+
+(13) Project
+Output [24]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, CASE WHEN (RLIKE(CASE WHEN (length(trim(munic_res#965, None)) = 7) THEN substring(trim(munic_res#965, None), 1, 6) ELSE trim(munic_res#965, None) END, ^\d{6}$) AND NOT (CASE WHEN (length(trim(munic_res#965, None)) = 7) THEN substring(trim(munic_res#965, None), 1, 6) ELSE trim(munic_res#965, None) END = 000000)) THEN CASE WHEN (length(trim(munic_res#965, None)) = 7) THEN substring(trim(munic_res#965, None), 1, 6) ELSE trim(munic_res#965, None) END ELSE ignorado END AS munic_res#1013, CASE WHEN (RLIKE(CASE WHEN (length(trim(munic_mov#966, None)) = 7) THEN substring(trim(munic_mov#966, None), 1, 6) ELSE trim(munic_mov#966, None) END, ^\d{6}$) AND NOT (CASE WHEN (length(trim(munic_mov#966, None)) = 7) THEN substring(trim(munic_mov#966, None), 1, 6) ELSE trim(munic_mov#966, None) END = 000000)) THEN CASE WHEN (length(trim(munic_mov#966, None)) = 7) THEN substring(trim(munic_mov#966, None), 1, 6) ELSE trim(munic_mov#966, None) END ELSE ignorado END AS munic_mov#1014, nasc#967, sexo#984, idade#969, cod_idade#985, dt_inter#971, dt_saida#972, diag_princ#973, proc_rea#974, car_int#987, dias_perm#976, uti_mes_to#977, val_tot#978, morte#979, cnes#988, n_aih#981, ident#982, raca_cor#986, format_string(%04d-%02d, ano_cmpt#1010, mes_cmpt#1011) AS ano_mes#1012]
+Input [23]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#965, munic_mov#966, nasc#967, sexo#984, idade#969, cod_idade#985, dt_inter#971, dt_saida#972, diag_princ#973, proc_rea#974, car_int#987, dias_perm#976, uti_mes_to#977, val_tot#978, morte#979, cnes#988, n_aih#981, ident#982, raca_cor#986]
+
+(14) Project
+Output [27]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, nasc#967, CASE WHEN (sexo#984 = 1) THEN masculino WHEN sexo#984 IN (2,3) THEN feminino ELSE ignorado END AS sexo#1019, dt_inter#971, dt_saida#972, diag_princ#973, proc_rea#974, coalesce(car_int#987, ignorado) AS car_int#1021, dias_perm#976, uti_mes_to#977, val_tot#978, morte#979, cnes#988, n_aih#981, ident#982, coalesce(raca_cor#986, ignorado) AS raca_cor#1020, ano_mes#1012, coalesce(map(keys: [11,12,13,14,15,16,17,21,22,23,24,25,26,27,28,29,31,32,33,35,41,42,43,50,51,52,53], values: [RO,AC,AM,RR,PA,AP,TO,MA,PI,CE,RN,PB,PE,AL,SE,BA,MG,ES,RJ,SP,PR,SC,RS,MS,MT,GO,DF])[substring(munic_res#1013, 1, 2)], ignorado) AS uf_residencia#1015, coalesce(map(keys: [1,2,3,4,5], values: [Norte,Nordeste,Sudeste,Sul,Centro-Oeste])[substring(munic_res#1013, 1, 1)], ignorado) AS regiao_residencia#1016, map(keys: [1,2,3,4,5], values: [Norte,Nordeste,Sudeste,Sul,Centro-Oeste])[substring(map(keys: [RO,AC,AM,RR,PA,AP,TO,MA,PI,CE,RN,PB,PE,AL,SE,BA,MG,ES,RJ,SP,PR,SC,RS,MS,MT,GO,DF], values: [11,12,13,14,15,16,17,21,22,23,24,25,26,27,28,29,31,32,33,35,41,42,43,50,51,52,53])[uf_hospital#120], 1, 1)] AS regiao_hospital#1017, NOT (munic_res#1013 = munic_mov#1014) AS internado_fora_municipio#1018, CASE WHEN ((CASE WHEN (cod_idade#985 = 4) THEN cast(idade#969 as int) WHEN cod_idade#985 IN (2,3) THEN 0 WHEN (cod_idade#985 = 5) THEN (cast(idade#969 as int) + 100) END >= 0) AND (CASE WHEN (cod_idade#985 = 4) THEN cast(idade#969 as int) WHEN cod_idade#985 IN (2,3) THEN 0 WHEN (cod_idade#985 = 5) THEN (cast(idade#969 as int) + 100) END <= 120)) THEN cast(CASE WHEN (cod_idade#985 = 4) THEN cast(idade#969 as int) WHEN cod_idade#985 IN (2,3) THEN 0 WHEN (cod_idade#985 = 5) THEN (cast(idade#969 as int) + 100) END as smallint) END AS idade_anos#1023]
+Input [24]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, nasc#967, sexo#984, idade#969, cod_idade#985, dt_inter#971, dt_saida#972, diag_princ#973, proc_rea#974, car_int#987, dias_perm#976, uti_mes_to#977, val_tot#978, morte#979, cnes#988, n_aih#981, ident#982, raca_cor#986, ano_mes#1012]
+
+(15) Project
+Output [30]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, cast(gettimestamp(nasc#967, yyyyMMdd, TimestampType, try_to_timestamp, Some(Etc/UTC), true) as date) AS nasc#1025, sexo#1019, cast(gettimestamp(dt_inter#971, yyyyMMdd, TimestampType, try_to_timestamp, Some(Etc/UTC), true) as date) AS dt_inter#1026, cast(gettimestamp(dt_saida#972, yyyyMMdd, TimestampType, try_to_timestamp, Some(Etc/UTC), true) as date) AS dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, cast(dias_perm#976 as int) AS dias_perm#1028, cast(uti_mes_to#977 as int) AS uti_mes_to#1029, CASE WHEN (cast(val_tot#978 as double) > 0.0) THEN cast(val_tot#978 as double) END AS val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, coalesce(CASE WHEN ((idade_anos#1023 >= 0) AND (idade_anos#1023 <= 4)) THEN 0-4 ELSE CASE WHEN ((idade_anos#1023 >= 5) AND (idade_anos#1023 <= 9)) THEN 5-9 ELSE CASE WHEN ((idade_anos#1023 >= 10) AND (idade_anos#1023 <= 14)) THEN 10-14 ELSE CASE WHEN ((idade_anos#1023 >= 15) AND (idade_anos#1023 <= 19)) THEN 15-19 ELSE CASE WHEN ((idade_anos#1023 >= 20) AND (idade_anos#1023 <= 29)) THEN 20-29 ELSE CASE WHEN ((idade_anos#1023 >= 30) AND (idade_anos#1023 <= 39)) THEN 30-39 ELSE CASE WHEN ((idade_anos#1023 >= 40) AND (idade_anos#1023 <= 49)) THEN 40-49 ELSE CASE WHEN ((idade_anos#1023 >= 50) AND (idade_anos#1023 <= 59)) THEN 50-59 ELSE CASE WHEN ((idade_anos#1023 >= 60) AND (idade_anos#1023 <= 69)) THEN 60-69 ELSE CASE WHEN ((idade_anos#1023 >= 70) AND (idade_anos#1023 <= 79)) THEN 70-79 ELSE CASE WHEN (idade_anos#1023 >= 80) THEN 80+ END END END END END END END END END END END, ignorado) AS faixa_etaria#1024, (morte#979 = 1) AS obito#1033, (ident#982 = 5) AS longa_permanencia#1034, substring(diag_princ#973, 1, 3) AS cid3#1035]
+Input [27]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, nasc#967, sexo#1019, dt_inter#971, dt_saida#972, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#976, uti_mes_to#977, val_tot#978, morte#979, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023]
+
+(16) Scan parquet 
+Output [2]: [cid#989, capitulo#991]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/aux/cid10.parquet]
+PushedFilters: [IsNotNull(cid)]
+ReadSchema: struct<cid:string,capitulo:string>
+
+(17) Filter
+Input [2]: [cid#989, capitulo#991]
+Condition : isnotnull(cid#989)
+
+(18) Project
+Output [2]: [cid#989 AS cid3#992, capitulo#991 AS _cap#993]
+Input [2]: [cid#989, capitulo#991]
+
+(19) BroadcastExchange
+Input [2]: [cid3#992, _cap#993]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=408]
+
+(20) BroadcastHashJoin
+Left keys [1]: [cid3#1035]
+Right keys [1]: [cid3#992]
+Join type: LeftOuter
+Join condition: None
+
+(21) Project
+Output [30]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, coalesce(_cap#993, map(keys: [U09,U10], values: [XXII.Códigos para propósitos especiais,XXII.Códigos para propósitos especiais])[cid3#1035], ignorado) AS cid_capitulo#1036]
+Input [32]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid3#1035, cid3#992, _cap#993]
+
+(22) Scan parquet 
+Output [2]: [cod_municipio_6#995, nome#996]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/aux/municipios.parquet]
+PushedFilters: [IsNotNull(cod_municipio_6)]
+ReadSchema: struct<cod_municipio_6:string,nome:string>
+
+(23) Filter
+Input [2]: [cod_municipio_6#995, nome#996]
+Condition : isnotnull(cod_municipio_6#995)
+
+(24) Project
+Output [2]: [cod_municipio_6#995 AS munic_res#997, nome#996 AS nome_municipio_res#998]
+Input [2]: [cod_municipio_6#995, nome#996]
+
+(25) BroadcastExchange
+Input [2]: [munic_res#997, nome_municipio_res#998]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=412]
+
+(26) BroadcastHashJoin
+Left keys [1]: [munic_res#1013]
+Right keys [1]: [munic_res#997]
+Join type: LeftOuter
+Join condition: None
+
+(27) Project
+Output [31]: [munic_res#1013, ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998]
+Input [32]: [ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_res#1013, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, munic_res#997, nome_municipio_res#998]
+
+(28) Scan parquet 
+Output [3]: [cod_municipio_7#1000, ano#1001L, populacao#1002L]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/ibge/populacao_municipio_ano.parquet]
+ReadSchema: struct<cod_municipio_7:string,ano:bigint,populacao:bigint>
+
+(29) Filter
+Input [3]: [cod_municipio_7#1000, ano#1001L, populacao#1002L]
+Condition : (isnotnull(substring(cod_municipio_7#1000, 1, 6)) AND isnotnull(cast(ano#1001L as int)))
+
+(30) Project
+Output [3]: [substring(cod_municipio_7#1000, 1, 6) AS munic_res#1004, cast(ano#1001L as int) AS ano_cmpt#1005, populacao#1002L]
+Input [3]: [cod_municipio_7#1000, ano#1001L, populacao#1002L]
+
+(31) BroadcastExchange
+Input [3]: [munic_res#1004, ano_cmpt#1005, populacao#1002L]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true], input[1, int, true]),false), [plan_id=416]
+
+(32) BroadcastHashJoin
+Left keys [2]: [munic_res#1013, cast(ano_cmpt#1010 as int)]
+Right keys [2]: [munic_res#1004, ano_cmpt#1005]
+Join type: LeftOuter
+Join condition: None
+
+(33) Project
+Output [32]: [munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L]
+Input [34]: [munic_res#1013, ano#119, uf_hospital#120, ano_cmpt#1010, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, munic_res#1004, ano_cmpt#1005, populacao#1002L]
+
+(34) Scan ExistingRDD
+Output [2]: [ano_mes#1008, _fator#1009]
+Arguments: [ano_mes#1008, _fator#1009], MapPartitionsRDD[42] at applySchemaToPythonRDD at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(35) Filter
+Input [2]: [ano_mes#1008, _fator#1009]
+Condition : isnotnull(ano_mes#1008)
+
+(36) BroadcastExchange
+Input [2]: [ano_mes#1008, _fator#1009]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=420]
+
+(37) BroadcastHashJoin
+Left keys [1]: [ano_mes#1012]
+Right keys [1]: [ano_mes#1008]
+Join type: LeftOuter
+Join condition: None
+
+(38) Project
+Output [33]: [ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, (val_tot#1032 * _fator#1009) AS val_tot_real#1040]
+Input [34]: [munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, ano_mes#1012, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, ano_mes#1008, _fator#1009]
+
+(39) InMemoryTableScan
+Output [6]: [ANO_CMPT#1086, DIAG_PRINC#1125, MES_CMPT#1087, MUNIC_RES#1093, PROC_REA#1108, VAL_TOT#1120]
+Arguments: [ANO_CMPT#1086, DIAG_PRINC#1125, MES_CMPT#1087, MUNIC_RES#1093, PROC_REA#1108, VAL_TOT#1120], [isnotnull(PROC_REA#1108)]
+
+(40) InMemoryRelation
+Arguments: [ano#1201, uf_hospital#1202, ANO_CMPT#1086, MES_CMPT#1087, MUNIC_RES#1093, MUNIC_MOV#1133, NASC#1094, SEXO#1095, IDADE#1135, COD_IDADE#1134, DT_INTER#1123, DT_SAIDA#1124, DIAG_PRINC#1125, PROC_REA#1108, CAR_INT#1140, DIAS_PERM#1136, UTI_MES_TO#1099, VAL_TOT#1120, MORTE#1137, CNES#1159, N_AIH#1090, IDENT#1091, RACA_COR#1168], StorageLevel(disk, 1 replicas)
+
+(41) Filter
+Input [6]: [ANO_CMPT#1086, DIAG_PRINC#1125, MES_CMPT#1087, MUNIC_RES#1093, PROC_REA#1108, VAL_TOT#1120]
+Condition : isnotnull(PROC_REA#1108)
+
+(42) Project
+Output [6]: [cast(ANO_CMPT#1086 as smallint) AS ano_cmpt#1229, cast(MES_CMPT#1087 as tinyint) AS mes_cmpt#1230, MUNIC_RES#1093 AS munic_res#1205, DIAG_PRINC#1125 AS diag_princ#1213, PROC_REA#1108 AS proc_rea#1214, VAL_TOT#1120 AS val_tot#1218]
+Input [6]: [ANO_CMPT#1086, DIAG_PRINC#1125, MES_CMPT#1087, MUNIC_RES#1093, PROC_REA#1108, VAL_TOT#1120]
+
+(43) Project
+Output [6]: [ano_cmpt#1229, CASE WHEN (RLIKE(CASE WHEN (length(trim(munic_res#1205, None)) = 7) THEN substring(trim(munic_res#1205, None), 1, 6) ELSE trim(munic_res#1205, None) END, ^\d{6}$) AND NOT (CASE WHEN (length(trim(munic_res#1205, None)) = 7) THEN substring(trim(munic_res#1205, None), 1, 6) ELSE trim(munic_res#1205, None) END = 000000)) THEN CASE WHEN (length(trim(munic_res#1205, None)) = 7) THEN substring(trim(munic_res#1205, None), 1, 6) ELSE trim(munic_res#1205, None) END ELSE ignorado END AS munic_res#1232, proc_rea#1214, CASE WHEN (cast(val_tot#1218 as double) > 0.0) THEN cast(val_tot#1218 as double) END AS val_tot#1251, format_string(%04d-%02d, ano_cmpt#1229, mes_cmpt#1230) AS ano_mes#1231, substring(diag_princ#1213, 1, 3) AS cid3#1254]
+Input [6]: [ano_cmpt#1229, mes_cmpt#1230, munic_res#1205, diag_princ#1213, proc_rea#1214, val_tot#1218]
+
+(44) Scan parquet 
+Output [1]: [cid#1255]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/aux/cid10.parquet]
+PushedFilters: [IsNotNull(cid)]
+ReadSchema: struct<cid:string>
+
+(45) Filter
+Input [1]: [cid#1255]
+Condition : isnotnull(cid#1255)
+
+(46) Project
+Output [1]: [cid#1255 AS cid3#1258]
+Input [1]: [cid#1255]
+
+(47) BroadcastExchange
+Input [1]: [cid3#1258]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=423]
+
+(48) BroadcastHashJoin
+Left keys [1]: [cid3#1254]
+Right keys [1]: [cid3#1258]
+Join type: LeftOuter
+Join condition: None
+
+(49) Project
+Output [5]: [ano_cmpt#1229, munic_res#1232, proc_rea#1214, val_tot#1251, ano_mes#1231]
+Input [7]: [ano_cmpt#1229, munic_res#1232, proc_rea#1214, val_tot#1251, ano_mes#1231, cid3#1254, cid3#1258]
+
+(50) Scan parquet 
+Output [1]: [cod_municipio_6#1262]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/aux/municipios.parquet]
+PushedFilters: [IsNotNull(cod_municipio_6)]
+ReadSchema: struct<cod_municipio_6:string>
+
+(51) Filter
+Input [1]: [cod_municipio_6#1262]
+Condition : isnotnull(cod_municipio_6#1262)
+
+(52) Project
+Output [1]: [cod_municipio_6#1262 AS munic_res#1264]
+Input [1]: [cod_municipio_6#1262]
+
+(53) BroadcastExchange
+Input [1]: [munic_res#1264]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=427]
+
+(54) BroadcastHashJoin
+Left keys [1]: [munic_res#1232]
+Right keys [1]: [munic_res#1264]
+Join type: LeftOuter
+Join condition: None
+
+(55) Project
+Output [5]: [munic_res#1232, ano_cmpt#1229, proc_rea#1214, val_tot#1251, ano_mes#1231]
+Input [6]: [ano_cmpt#1229, munic_res#1232, proc_rea#1214, val_tot#1251, ano_mes#1231, munic_res#1264]
+
+(56) Scan parquet 
+Output [2]: [cod_municipio_7#1267, ano#1268L]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/ibge/populacao_municipio_ano.parquet]
+ReadSchema: struct<cod_municipio_7:string,ano:bigint>
+
+(57) Filter
+Input [2]: [cod_municipio_7#1267, ano#1268L]
+Condition : (isnotnull(substring(cod_municipio_7#1267, 1, 6)) AND isnotnull(cast(ano#1268L as int)))
+
+(58) Project
+Output [2]: [substring(cod_municipio_7#1267, 1, 6) AS munic_res#1271, cast(ano#1268L as int) AS ano_cmpt#1272]
+Input [2]: [cod_municipio_7#1267, ano#1268L]
+
+(59) BroadcastExchange
+Input [2]: [munic_res#1271, ano_cmpt#1272]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true], input[1, int, true]),false), [plan_id=431]
+
+(60) BroadcastHashJoin
+Left keys [2]: [munic_res#1232, cast(ano_cmpt#1229 as int)]
+Right keys [2]: [munic_res#1271, ano_cmpt#1272]
+Join type: LeftOuter
+Join condition: None
+
+(61) Project
+Output [3]: [proc_rea#1214, val_tot#1251, ano_mes#1231]
+Input [7]: [munic_res#1232, ano_cmpt#1229, proc_rea#1214, val_tot#1251, ano_mes#1231, munic_res#1271, ano_cmpt#1272]
+
+(62) Scan ExistingRDD
+Output [2]: [ano_mes#1275, _fator#1276]
+Arguments: [ano_mes#1275, _fator#1276], MapPartitionsRDD[42] at applySchemaToPythonRDD at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(63) Filter
+Input [2]: [ano_mes#1275, _fator#1276]
+Condition : isnotnull(ano_mes#1275)
+
+(64) Project
+Output [1]: [ano_mes#1275]
+Input [2]: [ano_mes#1275, _fator#1276]
+
+(65) BroadcastExchange
+Input [1]: [ano_mes#1275]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=435]
+
+(66) BroadcastHashJoin
+Left keys [1]: [ano_mes#1231]
+Right keys [1]: [ano_mes#1275]
+Join type: LeftOuter
+Join condition: None
+
+(67) Project
+Output [2]: [proc_rea#1214, val_tot#1251]
+Input [4]: [proc_rea#1214, val_tot#1251, ano_mes#1231, ano_mes#1275]
+
+(68) ObjectHashAggregate
+Input [2]: [proc_rea#1214, val_tot#1251]
+Keys [1]: [proc_rea#1214]
+Functions [1]: [partial_percentile_approx(val_tot#1251, [0.25,0.75], 1000, 0, 0)]
+Aggregate Attributes [1]: [buf#2992]
+Results [2]: [proc_rea#1214, buf#2993]
+
+(69) Exchange
+Input [2]: [proc_rea#1214, buf#2993]
+Arguments: hashpartitioning(proc_rea#1214, 64), ENSURE_REQUIREMENTS, [plan_id=440]
+
+(70) ObjectHashAggregate
+Input [2]: [proc_rea#1214, buf#2993]
+Keys [1]: [proc_rea#1214]
+Functions [1]: [percentile_approx(val_tot#1251, [0.25,0.75], 1000, 0, 0)]
+Aggregate Attributes [1]: [percentile_approx(val_tot#1251, [0.25,0.75], 1000, 0, 0)#1082]
+Results [2]: [proc_rea#1214, percentile_approx(val_tot#1251, [0.25,0.75], 1000, 0, 0)#1082 AS _q#1041]
+
+(71) Project
+Output [3]: [proc_rea#1214, _q#1041[0] AS _q1#1083, _q#1041[1] AS _q3#1084]
+Input [2]: [proc_rea#1214, _q#1041]
+
+(72) BroadcastExchange
+Input [3]: [proc_rea#1214, _q1#1083, _q3#1084]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=444]
+
+(73) BroadcastHashJoin
+Left keys [1]: [proc_rea#974]
+Right keys [1]: [proc_rea#1214]
+Join type: LeftOuter
+Join condition: None
+
+(74) Project
+Output [34]: [proc_rea#974, ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, val_tot_real#1040, coalesce(((val_tot#1032 < (_q1#1083 - ((_q3#1084 - _q1#1083) * 1.5))) OR (val_tot#1032 > (_q3#1084 + ((_q3#1084 - _q1#1083) * 1.5)))), false) AS outlier_val_tot#1282]
+Input [36]: [ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, proc_rea#974, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, val_tot_real#1040, proc_rea#1214, _q1#1083, _q3#1084]
+
+(75) InMemoryTableScan
+Output [6]: [ANO_CMPT#1329, DIAG_PRINC#1368, DIAS_PERM#1379, MES_CMPT#1330, MUNIC_RES#1336, PROC_REA#1351]
+Arguments: [ANO_CMPT#1329, DIAG_PRINC#1368, DIAS_PERM#1379, MES_CMPT#1330, MUNIC_RES#1336, PROC_REA#1351], [isnotnull(PROC_REA#1351)]
+
+(76) InMemoryRelation
+Arguments: [ano#1444, uf_hospital#1445, ANO_CMPT#1329, MES_CMPT#1330, MUNIC_RES#1336, MUNIC_MOV#1376, NASC#1337, SEXO#1338, IDADE#1378, COD_IDADE#1377, DT_INTER#1366, DT_SAIDA#1367, DIAG_PRINC#1368, PROC_REA#1351, CAR_INT#1383, DIAS_PERM#1379, UTI_MES_TO#1342, VAL_TOT#1363, MORTE#1380, CNES#1402, N_AIH#1333, IDENT#1334, RACA_COR#1411], StorageLevel(disk, 1 replicas)
+
+(77) Filter
+Input [6]: [ANO_CMPT#1329, DIAG_PRINC#1368, DIAS_PERM#1379, MES_CMPT#1330, MUNIC_RES#1336, PROC_REA#1351]
+Condition : isnotnull(PROC_REA#1351)
+
+(78) Project
+Output [6]: [cast(ANO_CMPT#1329 as smallint) AS ano_cmpt#1472, cast(MES_CMPT#1330 as tinyint) AS mes_cmpt#1473, MUNIC_RES#1336 AS munic_res#1448, DIAG_PRINC#1368 AS diag_princ#1456, PROC_REA#1351 AS proc_rea#1457, DIAS_PERM#1379 AS dias_perm#1459]
+Input [6]: [ANO_CMPT#1329, DIAG_PRINC#1368, DIAS_PERM#1379, MES_CMPT#1330, MUNIC_RES#1336, PROC_REA#1351]
+
+(79) Project
+Output [6]: [ano_cmpt#1472, CASE WHEN (RLIKE(CASE WHEN (length(trim(munic_res#1448, None)) = 7) THEN substring(trim(munic_res#1448, None), 1, 6) ELSE trim(munic_res#1448, None) END, ^\d{6}$) AND NOT (CASE WHEN (length(trim(munic_res#1448, None)) = 7) THEN substring(trim(munic_res#1448, None), 1, 6) ELSE trim(munic_res#1448, None) END = 000000)) THEN CASE WHEN (length(trim(munic_res#1448, None)) = 7) THEN substring(trim(munic_res#1448, None), 1, 6) ELSE trim(munic_res#1448, None) END ELSE ignorado END AS munic_res#1475, proc_rea#1457, cast(dias_perm#1459 as int) AS dias_perm#1490, format_string(%04d-%02d, ano_cmpt#1472, mes_cmpt#1473) AS ano_mes#1474, substring(diag_princ#1456, 1, 3) AS cid3#1497]
+Input [6]: [ano_cmpt#1472, mes_cmpt#1473, munic_res#1448, diag_princ#1456, proc_rea#1457, dias_perm#1459]
+
+(80) Scan parquet 
+Output [1]: [cid#1498]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/aux/cid10.parquet]
+PushedFilters: [IsNotNull(cid)]
+ReadSchema: struct<cid:string>
+
+(81) Filter
+Input [1]: [cid#1498]
+Condition : isnotnull(cid#1498)
+
+(82) Project
+Output [1]: [cid#1498 AS cid3#1501]
+Input [1]: [cid#1498]
+
+(83) BroadcastExchange
+Input [1]: [cid3#1501]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=447]
+
+(84) BroadcastHashJoin
+Left keys [1]: [cid3#1497]
+Right keys [1]: [cid3#1501]
+Join type: LeftOuter
+Join condition: None
+
+(85) Project
+Output [5]: [ano_cmpt#1472, munic_res#1475, proc_rea#1457, dias_perm#1490, ano_mes#1474]
+Input [7]: [ano_cmpt#1472, munic_res#1475, proc_rea#1457, dias_perm#1490, ano_mes#1474, cid3#1497, cid3#1501]
+
+(86) Scan parquet 
+Output [1]: [cod_municipio_6#1505]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/aux/municipios.parquet]
+PushedFilters: [IsNotNull(cod_municipio_6)]
+ReadSchema: struct<cod_municipio_6:string>
+
+(87) Filter
+Input [1]: [cod_municipio_6#1505]
+Condition : isnotnull(cod_municipio_6#1505)
+
+(88) Project
+Output [1]: [cod_municipio_6#1505 AS munic_res#1507]
+Input [1]: [cod_municipio_6#1505]
+
+(89) BroadcastExchange
+Input [1]: [munic_res#1507]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=451]
+
+(90) BroadcastHashJoin
+Left keys [1]: [munic_res#1475]
+Right keys [1]: [munic_res#1507]
+Join type: LeftOuter
+Join condition: None
+
+(91) Project
+Output [5]: [munic_res#1475, ano_cmpt#1472, proc_rea#1457, dias_perm#1490, ano_mes#1474]
+Input [6]: [ano_cmpt#1472, munic_res#1475, proc_rea#1457, dias_perm#1490, ano_mes#1474, munic_res#1507]
+
+(92) Scan parquet 
+Output [2]: [cod_municipio_7#1510, ano#1511L]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/datalake/bronze/ibge/populacao_municipio_ano.parquet]
+ReadSchema: struct<cod_municipio_7:string,ano:bigint>
+
+(93) Filter
+Input [2]: [cod_municipio_7#1510, ano#1511L]
+Condition : (isnotnull(substring(cod_municipio_7#1510, 1, 6)) AND isnotnull(cast(ano#1511L as int)))
+
+(94) Project
+Output [2]: [substring(cod_municipio_7#1510, 1, 6) AS munic_res#1514, cast(ano#1511L as int) AS ano_cmpt#1515]
+Input [2]: [cod_municipio_7#1510, ano#1511L]
+
+(95) BroadcastExchange
+Input [2]: [munic_res#1514, ano_cmpt#1515]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true], input[1, int, true]),false), [plan_id=455]
+
+(96) BroadcastHashJoin
+Left keys [2]: [munic_res#1475, cast(ano_cmpt#1472 as int)]
+Right keys [2]: [munic_res#1514, ano_cmpt#1515]
+Join type: LeftOuter
+Join condition: None
+
+(97) Project
+Output [3]: [proc_rea#1457, dias_perm#1490, ano_mes#1474]
+Input [7]: [munic_res#1475, ano_cmpt#1472, proc_rea#1457, dias_perm#1490, ano_mes#1474, munic_res#1514, ano_cmpt#1515]
+
+(98) Scan ExistingRDD
+Output [2]: [ano_mes#1518, _fator#1519]
+Arguments: [ano_mes#1518, _fator#1519], MapPartitionsRDD[42] at applySchemaToPythonRDD at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(99) Filter
+Input [2]: [ano_mes#1518, _fator#1519]
+Condition : isnotnull(ano_mes#1518)
+
+(100) Project
+Output [1]: [ano_mes#1518]
+Input [2]: [ano_mes#1518, _fator#1519]
+
+(101) BroadcastExchange
+Input [1]: [ano_mes#1518]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=459]
+
+(102) BroadcastHashJoin
+Left keys [1]: [ano_mes#1474]
+Right keys [1]: [ano_mes#1518]
+Join type: LeftOuter
+Join condition: None
+
+(103) Project
+Output [2]: [proc_rea#1457, dias_perm#1490]
+Input [4]: [proc_rea#1457, dias_perm#1490, ano_mes#1474, ano_mes#1518]
+
+(104) ObjectHashAggregate
+Input [2]: [proc_rea#1457, dias_perm#1490]
+Keys [1]: [proc_rea#1457]
+Functions [1]: [partial_percentile_approx(dias_perm#1490, [0.25,0.75], 1000, 0, 0)]
+Aggregate Attributes [1]: [buf#2994]
+Results [2]: [proc_rea#1457, buf#2995]
+
+(105) Exchange
+Input [2]: [proc_rea#1457, buf#2995]
+Arguments: hashpartitioning(proc_rea#1457, 64), ENSURE_REQUIREMENTS, [plan_id=464]
+
+(106) ObjectHashAggregate
+Input [2]: [proc_rea#1457, buf#2995]
+Keys [1]: [proc_rea#1457]
+Functions [1]: [percentile_approx(dias_perm#1490, [0.25,0.75], 1000, 0, 0)]
+Aggregate Attributes [1]: [percentile_approx(dias_perm#1490, [0.25,0.75], 1000, 0, 0)#1325]
+Results [2]: [proc_rea#1457, percentile_approx(dias_perm#1490, [0.25,0.75], 1000, 0, 0)#1325 AS _q#1283]
+
+(107) Project
+Output [3]: [proc_rea#1457, _q#1283[0] AS _q1#1326, _q#1283[1] AS _q3#1327]
+Input [2]: [proc_rea#1457, _q#1283]
+
+(108) BroadcastExchange
+Input [3]: [proc_rea#1457, _q1#1326, _q3#1327]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=468]
+
+(109) BroadcastHashJoin
+Left keys [1]: [proc_rea#974]
+Right keys [1]: [proc_rea#1457]
+Join type: LeftOuter
+Join condition: None
+
+(110) Project
+Output [35]: [proc_rea#974, ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, val_tot_real#1040, outlier_val_tot#1282, coalesce(((cast(dias_perm#1028 as double) < (cast(_q1#1326 as double) - (cast((_q3#1327 - _q1#1326) as double) * 1.5))) OR (cast(dias_perm#1028 as double) > (cast(_q3#1327 as double) + (cast((_q3#1327 - _q1#1326) as double) * 1.5)))), false) AS outlier_dias_perm#1726]
+Input [37]: [proc_rea#974, ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, val_tot_real#1040, outlier_val_tot#1282, proc_rea#1457, _q1#1326, _q3#1327]
+
+(111) Exchange
+Input [35]: [proc_rea#974, ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, val_tot_real#1040, outlier_val_tot#1282, outlier_dias_perm#1726]
+Arguments: hashpartitioning(ano#119, uf_hospital#120, 64), REPARTITION_BY_COL, [plan_id=471]
+
+(112) AdaptiveSparkPlan
+Output [35]: [proc_rea#974, ano_mes#1012, munic_res#1013, ano_cmpt#1010, ano#119, uf_hospital#120, mes_cmpt#1011, munic_mov#1014, nasc#1025, sexo#1019, dt_inter#1026, dt_saida#1027, diag_princ#973, car_int#1021, dias_perm#1028, uti_mes_to#1029, val_tot#1032, cnes#988, n_aih#981, ident#982, raca_cor#1020, uf_residencia#1015, regiao_residencia#1016, regiao_hospital#1017, internado_fora_municipio#1018, idade_anos#1023, faixa_etaria#1024, obito#1033, longa_permanencia#1034, cid_capitulo#1036, nome_municipio_res#998, populacao#1002L, val_tot_real#1040, outlier_val_tot#1282, outlier_dias_perm#1726]
+Arguments: isFinalPlan=false
+
+

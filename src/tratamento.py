@@ -88,6 +88,20 @@ def _read_bronze(spark, bronze: str, anos, ufs) -> DataFrame:
     return df
 
 
+def build_serie_mensal(silver: DataFrame) -> DataFrame:
+    spark = silver.sparkSession
+    # longa permanência é continuação da AIH, não internação nova
+    monthly = (silver.filter(~F.col("longa_permanencia")).groupBy("ano_mes", "uf_residencia")
+               .agg(F.count("*").alias("internacoes"), F.sum(F.col("obito").cast("int")).alias("obitos")))
+    monthly.createOrReplaceTempView("serie_base")
+    return spark.sql("""
+        SELECT ano_mes, uf_residencia, internacoes, obitos,
+               AVG(internacoes) OVER (PARTITION BY uf_residencia ORDER BY ano_mes
+                                      ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) AS media_movel_12m,
+               RANK() OVER (PARTITION BY ano_mes ORDER BY internacoes DESC) AS rank_uf_mes
+        FROM serie_base""")
+
+
 def months_from_metadata(anos) -> int:
     months = set()
     with open(ROOT / "reports" / "metadados_coleta.csv", newline="") as f:
@@ -99,7 +113,7 @@ def months_from_metadata(anos) -> int:
 
 
 def run(spark, bronze: str, silver: str, log_path: Path, anos: list, ufs=None, expected_months=None,
-        ipca_base="2026-09") -> None:
+        ipca_base="2026-09", explain=False, dry_run=False) -> None:
     log = []
 
     def add(problema, decisao, justificativa, antes, depois, afetadas):
@@ -184,6 +198,12 @@ def run(spark, bronze: str, silver: str, log_path: Path, anos: list, ufs=None, e
               .drop("_cap", "_fator"))
         df = flag_iqr(df, "val_tot", "proc_rea", "outlier_val_tot")
         df = flag_iqr(df, "dias_perm", "proc_rea", "outlier_dias_perm")
+        flags = [x for x in df.columns if x.startswith("_")]
+        out = df.drop("cid3", *flags).repartition("ano", "uf_hospital")
+        if explain or dry_run:
+            out.explain("formatted")
+        if dry_run:
+            return
         df = df.persist(StorageLevel.DISK_ONLY)
 
         c = df.agg(
@@ -236,10 +256,7 @@ def run(spark, bronze: str, silver: str, log_path: Path, anos: list, ufs=None, e
         add("outlier DIAS_PERM (1,5×IQR por procedimento)", "marcado outlier_dias_perm, não removido",
             "longa permanência é fenômeno real (EDA 2.3)", n, n, c["out_dias"])
 
-        flags = [x for x in df.columns if x.startswith("_")]
-        (df.drop("cid3", *flags)
-         .repartition("ano", "uf_hospital")
-         .write.mode("overwrite").partitionBy("ano", "uf_hospital").parquet(f"{silver}/sih_rd"))
+        out.write.mode("overwrite").partitionBy("ano", "uf_hospital").parquet(f"{silver}/sih_rd")
     finally:
         for cached in (df, deduped):
             if cached is not None:

@@ -8,6 +8,7 @@ from coleta import dbc_to_parquet
 from conftest import FIXTURES
 from tratamento import (
     age_in_years,
+    build_serie_mensal,
     faixa_etaria,
     flag_iqr,
     harmonize,
@@ -125,3 +126,14 @@ def test_ipca_base_is_parameter(spark, mini_bronze, tmp_path):
     s = spark.read.parquet(str(tmp_path / "silver" / "sih_rd")).filter(F.col("val_tot").isNotNull())
     assert s.count() > 0
     assert s.filter(F.abs(F.col("val_tot_real") - 2 * F.col("val_tot")) > 1e-6).count() == 0
+
+
+def test_serie_mensal_moving_average(spark):
+    rows = [(f"2022-{m:02d}" if m <= 12 else "2023-01", "SP", m, False, m % 2 == 0) for m in range(1, 14)]
+    rows += [("2023-01", "SP", 99, True, True)]
+    df = spark.createDataFrame(rows, ["ano_mes", "uf_residencia", "n", "longa_permanencia", "obito"])
+    # expande: n linhas por mês pra internacoes = n
+    silver = df.withColumn("k", F.explode(F.sequence(F.lit(1), F.col("n")))).drop("k", "n")
+    out = build_serie_mensal(silver).filter("ano_mes = '2023-01'").first()
+    assert out.internacoes == 13 and out.rank_uf_mes == 1
+    assert out.media_movel_12m == 7.5

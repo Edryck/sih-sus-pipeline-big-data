@@ -79,21 +79,21 @@ def mini_bronze(tmp_path):
         bronze / "ibge" / "populacao_municipio_ano.parquet")
     pd.DataFrame({"ano_mes": ["2022-01", "2024-12"], "indice": [100.0, 120.0]}).to_parquet(
         bronze / "ibge" / "ipca_mensal.parquet")
-    return bronze
+    return f"file://{bronze}"
 
 
 def test_log_overwritten_on_rerun(spark, mini_bronze, tmp_path):
     log = tmp_path / "log.csv"
-    run(spark, mini_bronze, tmp_path / "silver", log, check_scope=False)
+    run(spark, mini_bronze, f"file://{tmp_path}/silver", log, [2022], ipca_base="2024-12")
     first = pd.read_csv(log)
-    run(spark, mini_bronze, tmp_path / "silver", log, check_scope=False)
+    run(spark, mini_bronze, f"file://{tmp_path}/silver", log, [2022], ipca_base="2024-12")
     second = pd.read_csv(log)
     assert len(first) == len(second) > 5
     assert list(first.columns) == ["problema", "decisao", "justificativa", "linhas_antes", "linhas_depois", "linhas_afetadas"]
 
 
 def test_silver_keeps_rows_and_derives(spark, mini_bronze, tmp_path):
-    run(spark, mini_bronze, tmp_path / "silver", tmp_path / "log.csv", check_scope=False)
+    run(spark, mini_bronze, f"file://{tmp_path}/silver", tmp_path / "log.csv", [2022], ipca_base="2024-12")
     s = spark.read.parquet(str(tmp_path / "silver" / "sih_rd"))
     assert s.count() == 3977
     r = s.filter(F.col("munic_res") == "120040").first()
@@ -104,11 +104,24 @@ def test_silver_keeps_rows_and_derives(spark, mini_bronze, tmp_path):
 
 
 def test_ignorado_kept_in_counts(spark, mini_bronze, tmp_path):
-    p = next((mini_bronze / "sih_rd").rglob("*.parquet"))
+    p = next((tmp_path / "bronze" / "sih_rd").rglob("*.parquet"))
     df = pd.read_parquet(p)
     df.loc[0, "MUNIC_RES"] = "000000"
     df.to_parquet(p, index=False)
-    run(spark, mini_bronze, tmp_path / "silver", tmp_path / "log.csv", check_scope=False)
+    run(spark, mini_bronze, f"file://{tmp_path}/silver", tmp_path / "log.csv", [2022], ipca_base="2024-12")
     s = spark.read.parquet(str(tmp_path / "silver" / "sih_rd"))
     assert s.count() == 3977
     assert s.filter(F.col("uf_residencia") == "ignorado").count() >= 1
+
+
+def test_ipca_base_is_parameter(spark, mini_bronze, tmp_path):
+    pd.DataFrame({"ano_mes": ["2025-09", "2026-09"], "indice": [100.0, 200.0]}).to_parquet(
+        tmp_path / "bronze" / "ibge" / "ipca_mensal.parquet")
+    p = next((tmp_path / "bronze" / "sih_rd").rglob("*.parquet"))
+    df = pd.read_parquet(p)
+    df["ANO_CMPT"], df["MES_CMPT"] = "2025", "9"
+    df.to_parquet(p, index=False)
+    run(spark, mini_bronze, f"file://{tmp_path}/silver", tmp_path / "log.csv", [2022])
+    s = spark.read.parquet(str(tmp_path / "silver" / "sih_rd")).filter(F.col("val_tot").isNotNull())
+    assert s.count() > 0
+    assert s.filter(F.abs(F.col("val_tot_real") - 2 * F.col("val_tot")) > 1e-6).count() == 0

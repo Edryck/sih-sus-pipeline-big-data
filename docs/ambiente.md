@@ -46,13 +46,13 @@ Nenhum container tem limite de CPU no compose; os 8 cores do host são divididos
 ## YARN e Spark
 
 - NodeManager: `yarn.nodemanager.resource.memory-mb = 6144`, `cpu-vcores = 6`, `yarn.scheduler.maximum-allocation-mb = 6144`, verificação de vmem desligada.
-- Spark (`docker/spark-defaults.conf`): executor 1g / 1 core / overhead 384m, driver 2g, event log em `hdfs:///spark-events` (lido pelo history server).
+- Spark (`docker/spark-defaults.conf`): executor 896m / 1 core / overhead 384m (4 x 1280 MB + AM cabem nos 6144 MB do NM; o `yarn.scheduler.minimum-allocation-mb` é 128 pra não arredondar o pedido pra 2048), driver 2g, event log em `hdfs:///spark-events` (lido pelo history server).
 - Exemplo: `spark-submit --master yarn --num-executors 2 /work/docker/smoke.py`.
 
 ## Memória
 
 - A soma dos `mem_limit` dá cerca de 12,8 GB, mas o uso ocioso fica em ~1,5 GB.
-- O pico real é aproximadamente: containers do NodeManager (até 6144 MB) + driver no client (2g + overhead) + ~1,5 GB de daemons, ou seja, ~10 GB. Neste host (17 GB, ~7 GB livres) cabem na prática uns 4 executors de 1g.
+- O pico real é aproximadamente: containers do NodeManager (até 6144 MB) + driver no client (2g + overhead) + ~1,5 GB de daemons, ou seja, ~10 GB. Neste host (17 GB, ~7 GB livres) cabem 4 executors de 896m (+384m de overhead) em modo client; em modo cluster o driver de 2g não cabe junto.
 - Em máquinas menores:
   - baixar `yarn.nodemanager.resource.memory-mb` e `yarn.scheduler.maximum-allocation-mb` (ex.: 3072) em `docker/hadoop/yarn-site.xml` e o `mem_limit` do nodemanager (valor do NM + 512m);
   - baixar `spark.driver.memory` (1g) e o `mem_limit` do client (2g);

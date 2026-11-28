@@ -1,0 +1,5 @@
+Status: HEALTHY
+Total size:	623226633 B
+Total files:	69
+Total blocks (validated):	69 (avg. block size 9032270 B)
+Average block replication:	2.0

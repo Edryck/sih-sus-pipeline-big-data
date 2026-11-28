@@ -8,6 +8,10 @@ from pyspark.sql import DataFrame, SparkSession, functions as F
 
 from tratamento import FAIXAS, REGIAO, ROOT, UF_SIGLA, _map
 
+CARATER = [("01", "eletivo"), ("02", "urgência"), ("03", "acidente no local de trabalho ou a serviço da empresa"),
+           ("04", "acidente no trajeto para o trabalho"), ("05", "outros tipos de acidente de trânsito"),
+           ("06", "outros tipos de lesões e envenenamentos por agentes químicos/físicos")]
+SEXO = {"masculino": "M", "feminino": "F"}
 ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI",
            "XVII", "XVIII", "XIX", "XX", "XXI", "XXII"]
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
@@ -25,6 +29,7 @@ def build_dims(silver: DataFrame, municipios: DataFrame, geo_path: Path) -> dict
                      F.substring("ano_mes", 1, 4).cast("int").alias("ano"),
                      F.substring("ano_mes", 6, 2).cast("int").alias("mes"))
              .withColumn("trimestre", F.ceil(F.col("mes") / 3).cast("int"))
+             .withColumn("parcial", F.col("ano") == 2026)
              .withColumn("nome_mes", F.element_at(F.array(*map(F.lit, MESES)), F.col("mes")))
              .orderBy("id_tempo"))
 
@@ -50,7 +55,10 @@ def build_dims(silver: DataFrame, municipios: DataFrame, geo_path: Path) -> dict
            .withColumn("id_cid_capitulo", F.when(F.col("id_cid_capitulo") == 0, -1).otherwise(F.col("id_cid_capitulo"))))
     faixa = spark.createDataFrame([(i + 1, f, i + 1) for i, f in enumerate(FAIXA_ORDEM)],
                                   "id_faixa_etaria int, faixa string, ordem int")
-    return {"dim_tempo": tempo, "dim_municipio": mun, "dim_cid_capitulo": cap, "dim_faixa_etaria": faixa}
+    carater = spark.createDataFrame([(int(c), c, d) for c, d in CARATER] + [(-1, "ignorado", "ignorado")],
+                                    "id_carater int, codigo string, descricao string")
+    return {"dim_tempo": tempo, "dim_municipio": mun, "dim_cid_capitulo": cap, "dim_faixa_etaria": faixa,
+            "dim_carater": carater}
 
 
 def build_fact(silver: DataFrame, dims: dict) -> DataFrame:
@@ -72,6 +80,68 @@ def build_fact(silver: DataFrame, dims: dict) -> DataFrame:
                  F.sum("val_tot").alias("soma_val_tot"),
                  F.sum("val_tot_real").alias("soma_val_tot_real"),
                  F.sum(F.col("internado_fora_municipio").cast("int")).alias("qtd_fora_municipio")))
+
+
+def build_fact_internacao(silver: DataFrame, dims: dict) -> DataFrame:
+    cap = dims["dim_cid_capitulo"].select(F.col("raw").alias("cid_capitulo"), "id_cid_capitulo")
+    faixa = dims["dim_faixa_etaria"].select(F.col("faixa").alias("faixa_etaria"), "id_faixa_etaria")
+    carater = dims["dim_carater"].select(F.col("codigo").alias("car_int"), "id_carater")
+    mun = dims["dim_municipio"].select(F.col("cod_municipio_6"), F.col("id_municipio"))
+    mun_res = mun.select(F.col("cod_municipio_6").alias("munic_res"), F.col("id_municipio").alias("id_municipio_res"))
+    mun_hosp = mun.select(F.col("cod_municipio_6").alias("munic_mov"), F.col("id_municipio").alias("id_municipio_hosp"))
+    # AIH longa permanência (IDENT=5) é continuação, não internação nova.
+    # id por hash e não monotonically_increasing_id: recortes, PK do Postgres e _id do Mongo têm que sobreviver a um rerun
+    return (silver.filter(~F.col("longa_permanencia"))
+            .join(F.broadcast(mun_res), "munic_res", "left")
+            .join(F.broadcast(mun_hosp), "munic_mov", "left")
+            .join(F.broadcast(cap), "cid_capitulo", "left")
+            .join(F.broadcast(faixa), "faixa_etaria", "left")
+            .join(F.broadcast(carater), "car_int", "left")
+            .select(F.xxhash64("n_aih", "ano_mes", "uf_hospital", "cnes", "ident", "dt_inter", "dt_saida", "proc_rea",
+                               "val_tot", "munic_res").alias("id_internacao"), "n_aih",
+                    F.regexp_replace("ano_mes", "-", "").cast("int").alias("id_tempo"),
+                    F.col("ano").cast("short").alias("ano"),
+                    F.coalesce("id_municipio_res", F.lit(-1)).alias("id_municipio_res"),
+                    F.coalesce("id_municipio_hosp", F.lit(-1)).alias("id_municipio_hosp"),
+                    F.coalesce("id_cid_capitulo", F.lit(-1)).alias("id_cid_capitulo"),
+                    F.coalesce("id_faixa_etaria", F.lit(len(FAIXA_ORDEM))).alias("id_faixa_etaria"),
+                    F.coalesce("id_carater", F.lit(-1)).alias("id_carater"),
+                    F.coalesce(_map(SEXO)[F.col("sexo")], F.lit("I")).alias("sexo"),
+                    "val_tot", "val_tot_real", F.col("dias_perm").cast("int"), "obito",
+                    F.when((F.col("id_municipio_res") == -1) | (F.col("id_municipio_hosp") == -1), None)
+                    .otherwise(F.col("id_municipio_res") != F.col("id_municipio_hosp")).alias("internado_fora_municipio")))
+
+
+def build_aggregates(fact: DataFrame, dims: dict, populacao: DataFrame) -> dict:
+    mun = dims["dim_municipio"].select(F.col("id_municipio").alias("id_municipio_res"), "uf", "regiao")
+    tempo = dims["dim_tempo"].select("id_tempo", F.format_string("%04d-%02d", "ano", "mes").alias("ano_mes"))
+    cap = dims["dim_cid_capitulo"].select("id_cid_capitulo", "capitulo").distinct()
+    pop = populacao.select(F.col("id_municipio").alias("id_municipio_res"), "ano", "populacao")
+    # fração de 0 a 1 (não percentual); sum ignora NULL e count(when) conta só os True
+    medidas = [F.count(F.lit(1)).alias("internacoes"), F.sum(F.col("obito").cast("int")).alias("obitos")]
+
+    mensal = (fact.join(F.broadcast(mun), "id_municipio_res", "left").join(F.broadcast(tempo), "id_tempo", "left")
+              .join(F.broadcast(cap), "id_cid_capitulo", "left")
+              .groupBy("id_tempo", "ano_mes", F.coalesce("uf", F.lit("ignorado")).alias("uf_residencia"),
+                       F.coalesce("regiao", F.lit("ignorado")).alias("regiao_residencia"), "id_cid_capitulo", "capitulo")
+              .agg(*medidas, F.sum("val_tot").alias("soma_val_tot"), F.sum("val_tot_real").alias("soma_val_tot_real"),
+                   F.sum("dias_perm").cast("long").alias("soma_dias_perm"),
+                   F.count(F.when(F.col("internado_fora_municipio"), 1)).alias("fora_municipio")))
+
+    municipio = (fact.groupBy("ano", "id_municipio_res").agg(*medidas)
+                 .join(F.broadcast(mun), "id_municipio_res", "left")
+                 .join(pop, ["id_municipio_res", "ano"], "left")
+                 .select("ano", "id_municipio_res", "uf", "regiao", "internacoes", "obitos", "populacao",
+                         F.when(F.col("populacao") > 0, F.col("internacoes") / F.col("populacao") * 100000)
+                         .alias("taxa_100k")))
+
+    perfil = (fact.groupBy("ano", "id_cid_capitulo", "id_faixa_etaria", "sexo")
+              .agg(*medidas, F.avg("dias_perm").alias("media_dias_perm"))
+              .withColumn("taxa_mortalidade", F.col("obitos") / F.col("internacoes"))
+              .select("ano", "id_cid_capitulo", "id_faixa_etaria", "sexo", "internacoes", "obitos",
+                      "taxa_mortalidade", "media_dias_perm"))
+    return {"agg_mensal_uf_capitulo": mensal, "agg_anual_municipio": municipio,
+            "agg_anual_capitulo_faixa_sexo": perfil}
 
 
 def write_tables(tables: dict, gold: Path) -> None:

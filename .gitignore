@@ -18,3 +18,8 @@ reports/pbi/
 spark-events/
 docker/wheels/*
 !docker/wheels/.gitkeep
+
+# metastore derby do catálogo dw
+.metastore/
+derby.log
+spark-warehouse/

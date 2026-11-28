@@ -14,3 +14,7 @@ pytest==8.4.2
 jupyter==1.1.1
 pypandoc_binary==1.17
 weasyprint==70.0
+psutil==7.1.0
+psycopg[binary]==3.2.10
+pymongo==4.15.3
+streamlit==1.50.0

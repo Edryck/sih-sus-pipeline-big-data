@@ -13,3 +13,8 @@ __pycache__/
 
 # Power BI descompactado (DataModel > 100 MB, credenciais)
 reports/pbi/
+
+.streamlit/secrets.toml
+spark-events/
+docker/wheels/*
+!docker/wheels/.gitkeep

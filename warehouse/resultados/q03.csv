@@ -1,0 +1,26 @@
+regiao,posicao,capitulo,descricao,internacoes
+Centro-Oeste,1,XV,Gravidez parto e puerpério,938017
+Centro-Oeste,2,XIX,Lesões enven e alg out conseq causas externas,714074
+Centro-Oeste,3,XI,Doenças do aparelho digestivo,511700
+Centro-Oeste,4,X,Doenças do aparelho respiratório,486714
+Centro-Oeste,5,IX,Doenças do aparelho circulatório,446336
+Nordeste,1,XV,Gravidez parto e puerpério,3406339
+Nordeste,2,XIX,Lesões enven e alg out conseq causas externas,1894216
+Nordeste,3,XI,Doenças do aparelho digestivo,1693923
+Nordeste,4,X,Doenças do aparelho respiratório,1570076
+Nordeste,5,I,Algumas doenças infecciosas e parasitárias,1505605
+Norte,1,XV,Gravidez parto e puerpério,1388968
+Norte,2,XIX,Lesões enven e alg out conseq causas externas,667047
+Norte,3,XI,Doenças do aparelho digestivo,550885
+Norte,4,X,Doenças do aparelho respiratório,539318
+Norte,5,I,Algumas doenças infecciosas e parasitárias,531690
+Sudeste,1,XV,Gravidez parto e puerpério,3823350
+Sudeste,2,XIX,Lesões enven e alg out conseq causas externas,2795910
+Sudeste,3,IX,Doenças do aparelho circulatório,2767570
+Sudeste,4,XI,Doenças do aparelho digestivo,2659167
+Sudeste,5,X,Doenças do aparelho respiratório,2334364
+Sul,1,XV,Gravidez parto e puerpério,1484631
+Sul,2,IX,Doenças do aparelho circulatório,1262424
+Sul,3,XIX,Lesões enven e alg out conseq causas externas,1248304
+Sul,4,XI,Doenças do aparelho digestivo,1218034
+Sul,5,X,Doenças do aparelho respiratório,1182552

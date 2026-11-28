@@ -1,0 +1,54 @@
+Table fato_internacao {
+  id_internacao bigint [pk]
+  n_aih varchar
+  id_tempo int [ref: > dim_tempo.id_tempo]
+  id_municipio_res int [ref: > dim_municipio.id_municipio]
+  id_municipio_hosp int [ref: > dim_municipio.id_municipio]
+  id_cid_capitulo int [ref: > dim_cid_capitulo.id_cid_capitulo]
+  id_faixa_etaria int [ref: > dim_faixa_etaria.id_faixa_etaria]
+  id_carater int [ref: > dim_carater.id_carater]
+  sexo varchar [note: 'M, F ou I']
+  val_tot double
+  val_tot_real double
+  dias_perm int
+  obito boolean
+  internado_fora_municipio boolean
+  ano smallint [note: 'partição']
+}
+
+Table dim_tempo {
+  id_tempo int [pk, note: 'AAAAMM']
+  ano int
+  mes int
+  trimestre int
+  parcial boolean
+  nome_mes varchar
+}
+
+Table dim_municipio {
+  id_municipio int [pk, note: '-1 = ignorado']
+  cod_municipio_6 varchar
+  nome varchar
+  uf varchar
+  regiao varchar
+  lat double
+  lon double
+}
+
+Table dim_cid_capitulo {
+  id_cid_capitulo int [pk, note: '-1 = ignorado']
+  capitulo varchar
+  descricao varchar
+}
+
+Table dim_faixa_etaria {
+  id_faixa_etaria int [pk]
+  faixa varchar
+  ordem int
+}
+
+Table dim_carater {
+  id_carater int [pk, note: '-1 = ignorado']
+  codigo varchar
+  descricao varchar
+}

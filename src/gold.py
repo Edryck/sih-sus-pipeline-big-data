@@ -125,21 +125,29 @@ def build_aggregates(fact: DataFrame, dims: dict, populacao: DataFrame) -> dict:
               .groupBy("id_tempo", "ano_mes", F.coalesce("uf", F.lit("ignorado")).alias("uf_residencia"),
                        F.coalesce("regiao", F.lit("ignorado")).alias("regiao_residencia"), "id_cid_capitulo", "capitulo")
               .agg(*medidas, F.sum("val_tot").alias("soma_val_tot"), F.sum("val_tot_real").alias("soma_val_tot_real"),
+                   F.count("val_tot").alias("n_val_tot"), F.count("val_tot_real").alias("n_val_tot_real"),
                    F.sum("dias_perm").cast("long").alias("soma_dias_perm"),
                    F.count(F.when(F.col("internado_fora_municipio"), 1)).alias("fora_municipio")))
 
+    # município sem internação no ano entra com 0 (senão o mapa trata como sem dado); o -1 só existe se vier da fato
+    anos = fact.select("ano").distinct()
+    grade = dims["dim_municipio"].filter(F.col("id_municipio") != -1).select(F.col("id_municipio").alias("id_municipio_res")).crossJoin(anos)
     municipio = (fact.groupBy("ano", "id_municipio_res").agg(*medidas)
+                 .join(grade, ["ano", "id_municipio_res"], "full")
                  .join(F.broadcast(mun), "id_municipio_res", "left")
                  .join(pop, ["id_municipio_res", "ano"], "left")
+                 .withColumn("internacoes", F.coalesce("internacoes", F.lit(0).cast("long")))
+                 .withColumn("obitos", F.coalesce("obitos", F.lit(0).cast("long")))
                  .select("ano", "id_municipio_res", "uf", "regiao", "internacoes", "obitos", "populacao",
                          F.when(F.col("populacao") > 0, F.col("internacoes") / F.col("populacao") * 100000)
                          .alias("taxa_100k")))
 
     perfil = (fact.groupBy("ano", "id_cid_capitulo", "id_faixa_etaria", "sexo")
-              .agg(*medidas, F.avg("dias_perm").alias("media_dias_perm"))
+              .agg(*medidas, F.avg("dias_perm").alias("media_dias_perm"),
+                   F.sum("dias_perm").cast("long").alias("soma_dias_perm"), F.count("dias_perm").alias("n_dias_perm"))
               .withColumn("taxa_mortalidade", F.col("obitos") / F.col("internacoes"))
               .select("ano", "id_cid_capitulo", "id_faixa_etaria", "sexo", "internacoes", "obitos",
-                      "taxa_mortalidade", "media_dias_perm"))
+                      "taxa_mortalidade", "media_dias_perm", "soma_dias_perm", "n_dias_perm"))
     return {"agg_mensal_uf_capitulo": mensal, "agg_anual_municipio": municipio,
             "agg_anual_capitulo_faixa_sexo": perfil}
 

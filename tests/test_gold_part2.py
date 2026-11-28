@@ -1,5 +1,7 @@
 from datetime import date
 
+import pandas as pd
+
 from gold import build_aggregates, build_dims, build_fact_internacao
 from test_gold import CAP, _aux
 
@@ -85,7 +87,29 @@ def test_aggregates_sum_to_fact(spark, tmp_path):
     assert m.loc[(2026, 120040), "taxa_100k"] != m.loc[(2026, 120040), "taxa_100k"]
     assert m.loc[(2022, -1), "uf"] == "ignorado"
     mensal = aggs["agg_mensal_uf_capitulo"]
-    assert set(mensal.uf_residencia) == {"AC", "ignorado"} and mensal.fora_municipio.sum() == 2
+    assert set(mensal.uf_residencia) == {"AC", "ignorado"} and mensal.fora_municipio.sum() == 0
     assert mensal.obitos.sum() == 2 and mensal.soma_val_tot.sum() == 180.0
     p = aggs["agg_anual_capitulo_faixa_sexo"]
     assert p.taxa_mortalidade.between(0, 1).all()
+
+
+def test_aggregates_exact_cases(spark, tmp_path):
+    base = ("2022-01", 2022, "120040", "120040", "AC", CAP, "20-29", "feminino", "01", False, False, 2, 10.0, 12.0, False)
+    rows = [("a%d" % i,) + base for i in range(5)]
+    rows[0] = rows[0][:10] + (True,) + rows[0][11:]
+    rows[1] = rows[1][:13] + (None, None) + rows[1][15:]
+    rows[2] = rows[2][:4] + ("120050",) + rows[2][5:15] + (True,)
+    rows = [r + ("123", "1", date(2022, 1, 1), date(2022, 1, 2), "0301") for r in rows]
+    silver = spark.createDataFrame(rows, COLS)
+    mun = spark.createDataFrame(pd.DataFrame({"cod_municipio_6": ["120040", "120050", "120060"], "nome": ["A", "B", "C"]}))
+    _, geo = _aux(spark, tmp_path)
+    dims = build_dims(silver, mun, geo)
+    aggs = {k: v.toPandas() for k, v in
+            build_aggregates(build_fact_internacao(silver, dims), dims,
+                             spark.createDataFrame([(120040, 2022, 100000), (120060, 2022, 50000)],
+                                                   "id_municipio int, ano int, populacao long")).items()}
+    m = aggs["agg_anual_municipio"].set_index("id_municipio_res")
+    assert m.loc[120040, "taxa_100k"] == 5.0 and m.loc[120040, "obitos"] == 1
+    assert m.loc[120060, "internacoes"] == 0 and m.loc[120060, "taxa_100k"] == 0.0
+    mensal = aggs["agg_mensal_uf_capitulo"].iloc[0]
+    assert mensal.internacoes == 5 and mensal.n_val_tot_real == 4 and mensal.fora_municipio == 1

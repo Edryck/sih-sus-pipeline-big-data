@@ -28,7 +28,12 @@ TAB_SIH_REMOTE = "/dissemin/publicos/SIHSUS/200801_/Auxiliar/TAB_SIH.zip"
 SIDRA = "https://apisidra.ibge.gov.br/values"
 
 UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
-YEARS = [2022, 2023, 2024]
+YEARS = [2021, 2022, 2023, 2024, 2025, 2026]
+LAST_MONTH = (2026, 9)
+
+
+def months_for(year: int) -> list[int]:
+    return list(range(1, LAST_MONTH[1] + 1 if year == LAST_MONTH[0] else 13))
 
 
 def rd_filename(uf: str, year: int, month: int) -> str:
@@ -129,7 +134,7 @@ def download_rd(uf: str, year: int, month: int, dest_dir: Path) -> dict:
         remote_size = probe()
     except ftplib.error_perm as e:
         if str(e).startswith("550"):
-            return {**row, "status": "missing"}
+            return {**row, "status": "ausente_ftp"}
         print(f"  falhou {name}: {e}")
         return {**row, "status": "failed"}
     except Exception:
@@ -143,6 +148,11 @@ def download_rd(uf: str, year: int, month: int, dest_dir: Path) -> dict:
         return {**row, "status": "skipped"}
     try:
         with_retry(lambda: _fetch(f"{RD_REMOTE}/{name}", local))
+    except ftplib.error_perm as e:
+        if str(e).startswith("550"):
+            return {**row, "status": "ausente_ftp"}
+        print(f"  falhou {name}: {e}")
+        return {**row, "status": "failed"}
     except Exception as e:
         print(f"  falhou {name}: {e}")
         return {**row, "status": "failed"}
@@ -238,10 +248,10 @@ def collect_rd(years: list[int], ufs: list[str], workers: int) -> None:
         futures = []
         for year in years:
             for uf in ufs:
-                for month in range(1, 13):
+                for month in months_for(year):
                     r = download_rd(uf, year, month, DBC_DIR)
                     print(f"{r['arquivo']}: {r['status']}")
-                    if r["status"] in ("missing", "failed"):
+                    if r["status"] in ("ausente_ftp", "failed"):
                         status[r["arquivo"]] = r["status"]
                         continue
                     status.pop(r["arquivo"], None)
@@ -270,8 +280,9 @@ def write_metadata(full_scope: bool) -> pd.DataFrame:
     if len(bad):
         print("pendentes:", ", ".join(f"{a} ({s})" for a, s in zip(bad["arquivo"], bad["status"])))
     if full_scope:
-        assert len(ok) + (meta["status"] == "missing").sum() == len(UFS) * 36, "faltam arquivos do recorte"
-        assert ok["linhas"].sum() >= 5_000_000, "menos de 5 milhões de linhas"
+        n_months = sum(len(months_for(y)) for y in YEARS)
+        assert len(ok) + (meta["status"] == "ausente_ftp").sum() == len(UFS) * n_months, "faltam arquivos do recorte"
+        assert ok["linhas"].sum() >= 70_000_000, "menos de 70 milhões de linhas"
     return meta
 
 
@@ -293,19 +304,32 @@ def interpolate_population(df: pd.DataFrame, years: list[int]) -> pd.DataFrame:
     return out
 
 
+def extend_population(df: pd.DataFrame, years: list[int]) -> pd.DataFrame:
+    last = int(df["ano"].max())
+    out = interpolate_population(df, [y for y in years if y <= last])
+    tail = out[out["ano"] == last]
+    extra = [tail.assign(ano=y, fonte=f"repetido_{last}") for y in years if y > last]
+    return pd.concat([out, *extra], ignore_index=True)
+
+
 def fetch_population(years: list[int]) -> pd.DataFrame:
-    # censo 2022 (4709) e estimativa 2024 (6579); 2023 não tem dado oficial municipal
+    # censo 2022 (4709) e estimativas (6579); 2023 não tem dado oficial municipal e 2026 repete 2025
     rows = []
-    sources = {2022: ("4709", "93", "censo"), 2024: ("6579", "9324", "estimativa")}
+    sources = {
+        2021: ("6579", "9324", "estimativa"),
+        2022: ("4709", "93", "censo"),
+        2024: ("6579", "9324", "estimativa"),
+        2025: ("6579", "9324", "estimativa"),
+    }
     for year, (table, var, fonte) in sources.items():
         for r in with_retry(lambda: _sidra(f"t/{table}/n6/all/v/{var}/p/{year}")):
             if r["V"].isdigit():
                 rows.append({"cod_municipio_7": r["D1C"], "ano": year, "populacao": int(r["V"]), "fonte": fonte})
-    return interpolate_population(pd.DataFrame(rows), years)
+    return extend_population(pd.DataFrame(rows), years)
 
 
 def fetch_ipca() -> pd.DataFrame:
-    rows = with_retry(lambda: _sidra("t/1737/n1/all/v/2266/p/202112-202412"))
+    rows = with_retry(lambda: _sidra("t/1737/n1/all/v/2266/p/202012-202609"))
     return pd.DataFrame(
         {"ano_mes": [f"{r['D3C'][:4]}-{r['D3C'][4:]}" for r in rows], "indice": [float(r["V"]) for r in rows]}
     )

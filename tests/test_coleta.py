@@ -14,8 +14,10 @@ from coleta import (
     dbc_to_parquet,
     download_rd,
     expand_codes,
+    extend_population,
     interpolate_population,
     is_complete,
+    months_for,
     parse_cnv,
     rd_filename,
     with_retry,
@@ -107,7 +109,37 @@ class FakeFTP:
 
 def test_download_missing_month_marked(monkeypatch, tmp_path):
     monkeypatch.setattr(coleta.ftplib, "FTP", FakeFTP)
-    assert download_rd("AC", 2099, 1, tmp_path)["status"] == "missing"
+    assert download_rd("AC", 2099, 1, tmp_path)["status"] == "ausente_ftp"
+
+
+class SizeOkFTP(FakeFTP):
+    def size(self, path):
+        return 100
+
+
+def test_missing_ftp_file_is_recorded(monkeypatch, tmp_path):
+    monkeypatch.setattr(coleta.ftplib, "FTP", SizeOkFTP)
+    monkeypatch.setattr(coleta.time, "sleep", lambda s: None)
+
+    def boom(remote, local):
+        raise ftplib.error_perm("550 arquivo sumiu")
+
+    monkeypatch.setattr(coleta, "_fetch", boom)
+    assert download_rd("AC", 2026, 9, tmp_path)["status"] == "ausente_ftp"
+
+
+def test_months_for_partial_last_year():
+    assert months_for(2026) == list(range(1, 10))
+    assert months_for(2025) == list(range(1, 13))
+
+
+def test_population_2026_repeats_2025():
+    df = pd.DataFrame(
+        {"cod_municipio_7": ["1", "1"], "ano": [2024, 2025], "populacao": [10, 12], "fonte": ["estimativa"] * 2}
+    )
+    out = extend_population(df, [2024, 2025, 2026])
+    row = out[out["ano"] == 2026].iloc[0]
+    assert row["populacao"] == 12 and row["fonte"] == "repetido_2025"
 
 
 class FlakyFTP(FakeFTP):

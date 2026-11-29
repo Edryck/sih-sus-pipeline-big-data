@@ -119,7 +119,7 @@ JOIN dim_municipio mh ON mh.id_municipio = f.id_municipio_hosp
 WHERE t.ano BETWEEN 2021 AND 2025
   AND mr.uf <> 'ignorado' AND mh.uf <> 'ignorado' AND mr.uf <> mh.uf
 GROUP BY mr.uf, mh.uf
-ORDER BY internacoes DESC
+ORDER BY internacoes DESC, mr.uf, mh.uf
 LIMIT 20;
 
 -- q10: Quais municípios (do hospital) têm a maior taxa de óbito hospitalar em 2025, com pelo menos 1000 internações?

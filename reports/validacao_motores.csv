@@ -1,0 +1,11 @@
+consulta,fonte,spark_linhas,supabase_linhas,mongo_linhas,iguais
+q01,agg,135,135,135,True
+q02,agg,12,12,12,True
+q03,agg,25,25,25,True
+q04,recorte,547,547,547,True
+q05,agg,24,24,24,True
+q06,recorte,27,27,27,True
+q07,agg,2,2,2,True
+q08,recorte,6,6,6,True
+q09,recorte,20,20,20,True
+q10,recorte,50,50,50,True

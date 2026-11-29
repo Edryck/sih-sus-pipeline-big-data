@@ -14,14 +14,14 @@ spark-submit --master yarn benchmarks/run.py E2 --reps 5      # experimentos Spa
 - Spark: ação forçada em toda medição, `spark.catalog.clearCache()` entre repetições (inclusive no E7: cada repetição começa sem cache e recria o `cache()` dentro da medição) e sessão nova a cada configuração de executors. `tarefas` e `shuffle_mb` vêm da REST API da UI: `since = last_job_id(spark)` antes da `fn` e `spark_metrics(spark, since, until)` depois, somando todos os jobs da repetição (AQE gera vários). Se a REST API falhar, as linhas ficam e `observacao` recebe `metricas_indisponiveis`; `executores_concedidos=N` mostra quantos executors o YARN deu de fato.
 - Falhas viram resultado: `falha_tempo` (timeout de 30 min), `falha_memoria` (MemoryError, Java OOM, ExecutorLostFailure, Container killed), `falha_cota` (quota do Mongo/Postgres) e `falha_erro` (qualquer outra, mensagem em `observacao`). Depois da primeira falha a configuração para, sem repetir.
 - Timeout: a função roda numa thread daemon e o harness desiste de esperar. Thread Python não morre à força, então em Spark passamos `cancel=spark.sparkContext.cancelAllJobs`; fora do Spark a thread órfã fica rodando até acabar.
-- Testes de nuvem (E9–E12) numa mesma janela de horário, que será anotada aqui depois da execução.
+- Testes de nuvem (E9–E12) numa mesma janela, domingo 2026-11-29 (UTC): E9 17:22–17:28, E10 17:39–17:44 e E12 17:44–17:52. O E10 foi refeito às 17:39 porque a primeira tentativa travou numa conexão ociosa do Supabase (as linhas dela foram descartadas).
 
 ## Hardware
 
 - Host: 8 cores, 17 GB de RAM (cerca de 7 GB livres com o sistema em uso).
 - Containers (`docs/ambiente.md`): namenode 1 GB, datanode1/2 768 MB cada, resourcemanager 768 MB, nodemanager 6,5 GB (YARN: 6144 MB e 6 vcores), client 3 GB (driver 2g).
 - Executors: 896m + 384m de overhead, 1 core; cabem 4. Spark 4.0.1, Hadoop 3.4.3, Java 17, Python 3.12.
-- Janela e regiões da nuvem (Supabase, MongoDB Atlas): a preencher.
+- Nuvem: Supabase na AWS us-west-2 (plano free), MongoDB Atlas M0 na AWS sa-east-1, cliente no Brasil (container `client`, na máquina local).
 
 ## Plano de testes
 
@@ -65,6 +65,19 @@ Decisões dos experimentos:
 - E6 e E8: AQE desligado, senão o Spark troca o join sozinho e junta as partições do shuffle, e o experimento não mediria nada. `shuffle.partitions` padrão das demais é 64.
 - E7: 25% dos dados para o cache caber melhor em 4 x 896m; as 5 consultas rodam em sequência sobre as colunas selecionadas, com o `cache()` dentro da medição. As duas variantes usam a mesma sessão, então `exec_peak_mb` é cumulativo: o da segunda inclui o da primeira. O mesmo vale para as quatro configurações do E8.
 
+## Notas dos experimentos de nuvem (E9–E12)
+
+```
+spark-submit --master yarn benchmarks/run.py E9     # Spark SQL + Supabase + Mongo, tempo do cliente
+python benchmarks/run.py E10                          # Supabase + Mongo, com latência e tempo do servidor
+python benchmarks/run.py E12
+```
+
+- E9: q01..q10 nas três tecnologias. Spark SQL usa as tabelas `dw.agg_*` (q01, q02, q03, q05, q07) e `dw.fato_internacao_recorte` (as demais), a mesma fonte da validação entre motores (`warehouse/compare_engines.py`); Supabase usa `SUPABASE_RO_URL` e Mongo `MONGO_RO_URI`, com os pipelines de `mongodb/pipelines.py`. A fonte vai em `observacao`. `memoria_mb` das linhas de Supabase e Mongo do E9 é a da árvore do spark-submit (inclui a JVM do driver), então não serve de comparação; no E10 a medição é só do processo Python.
+- E10: são as mesmas consultas do E9, sem o Spark, com `latencia_rede_ms` (mediana de 5 `SELECT 1` no Supabase ou `ping` no Mongo, logo antes de cada configuração) e `tempo_servidor_ms` (`EXPLAIN (ANALYZE, FORMAT JSON)` "Execution Time" no Postgres; `executionTimeMillis` do `explain` de aggregate no Mongo). O explain roda à parte, depois das repetições medidas, uma vez por repetição. `tempo_s` é o tempo do cliente dessa mesma execução. O E9 e o E10 não são a mesma rodada, então o cache do servidor pode diferenciar os dois (a Atlas M0 ficou mais rápida no E10 em q05 e q07).
+- E11: execução única, dos loaders da Fase 5 (15 linhas). Não repetimos a carga do Mongo porque a Atlas M0 já usa cerca de 480 MB dos 512 MB de cota; pela mesma razão, e por simetria, a carga do Supabase também não foi repetida 5 vezes.
+- E12: Supabase com `DROP INDEX` dos índices secundários das tabelas `dw.*` da consulta dentro de uma transação desfeita com `ROLLBACK` (nenhum dado muda); ao final confere `pg_indexes` contra o início. Mongo com `drop_index` e recriação do mesmo nome e chave nas coleções da consulta (q01 usa também `populacao` no `$lookup`), com verificação dos índices ao final; a consulta roda com `maxTimeMS` de 300 s. As consultas q01 do Supabase não têm índice secundário nas tabelas que usam (`indices_removidos=0`), então com e sem índice são a mesma coisa lá. O q01 do Mongo sem índice não termina em 5 min (`falha_tempo`, esperado: o `$lookup` vira varredura da `populacao` para cada documento).
+
 ## Estado
 
-Harness e E1–E8 implementados (smoke feito); E9–E12 entram na task 6.3. E11 já tem 15 linhas de carga em `resultados.csv`.
+Harness e E1–E12 implementados e executados; resultados em `resultados.csv`.

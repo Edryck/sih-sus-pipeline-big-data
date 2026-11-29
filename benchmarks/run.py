@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -30,6 +31,8 @@ QUOTA_MARKERS = ("space quota", "disk full", "quota", "no space left")
 def classify(exc: BaseException) -> tuple[str, str]:
     msg = f"{type(exc).__name__}: {exc}"
     low = msg.lower()
+    if "exceeded time limit" in low or "maxtimems" in low:  # maxTimeMS do Mongo
+        return "falha_tempo", msg[:300]
     if isinstance(exc, MemoryError) or any(m in low for m in MEMORY_MARKERS):
         return "falha_memoria", msg[:300]
     if any(m in low for m in QUOTA_MARKERS):
@@ -239,7 +242,7 @@ def bench(spark, fn, reps: int, note: str = "", clear: bool = True, **fields) ->
         extra = f"exec_peak_mb={m['executor_peak_mb']} executores_concedidos={m['executores_concedidos']}"
     except Exception:  # noqa: BLE001 - métrica é bônus, não pode perder as linhas medidas
         extra = "metricas_indisponiveis"
-    return label(rows, f"{note} {extra}".strip(), **tech_of(spark), **fields)
+    return label(rows, f"{note} {extra}".strip(), **{**tech_of(spark), **fields})
 
 
 def partitions(fraction: float) -> tuple[list[str], float]:
@@ -450,7 +453,154 @@ def e8(reps: int) -> None:
         spark.stop()
 
 
-EXPERIMENTS.update({"E1": e1, "E2": e2, "E3": e3, "E4": e4, "E5": e5, "E6": e6, "E7": e7, "E8": e8})
+def median_ms(fn, n: int = 5) -> float:
+    ts = []
+    for _ in range(n):
+        t0 = time.perf_counter()
+        fn()
+        ts.append((time.perf_counter() - t0) * 1000)
+    return round(sorted(ts)[n // 2], 2)
+
+
+def mongo_server_ms(plan) -> tuple[float | None, str]:
+    """Tempo do servidor no explain de aggregate: o campo muda de lugar conforme o pipeline, então varre o JSON todo."""
+    found = {"executionTimeMillis": [], "executionTimeMillisEstimate": []}
+
+    def walk(x):
+        for k, v in (x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else ()):
+            if k in found and isinstance(v, (int, float)):
+                found[k].append(v)
+            walk(v)
+
+    walk(plan)
+    for k, v in found.items():
+        if v:
+            return float(max(v)), k
+    return None, "sem_tempo_no_explain"
+
+
+def cloud_env():
+    import psycopg
+    from dotenv import load_dotenv
+    from pymongo import MongoClient
+
+    load_dotenv(ROOT / ".env")
+    for d in ("warehouse", "mongodb"):
+        sys.path.insert(0, str(ROOT / d))
+    from run_queries import load_queries
+    return psycopg, MongoClient, load_queries(ROOT / "supabase" / "consultas.sql")
+
+
+def cloud(reps: int, exp: str) -> None:
+    """E9: tempo do cliente. E10: as mesmas consultas, com latência de rede e tempo do servidor nas mesmas linhas."""
+    psycopg, MongoClient, queries = cloud_env()
+    from compare_engines import AGG
+    from pipelines import PIPELINES, SOURCE, run
+
+    names = grid(list(queries))
+    if exp == "E9":
+        spark = make_spark("e9", hive=True)
+        try:
+            for q in names:
+                # no Spark a fato do recorte tem outro nome (igual à validação entre motores)
+                sql = queries[q] if q in AGG else re.sub(r"dw\.fato_internacao\b", "dw.fato_internacao_recorte", queries[q])
+                bench(spark, lambda: len(spark.sql(sql).collect()), reps, f"fonte={'agg' if q in AGG else 'recorte'}",
+                      experimento="E9", tecnologia="spark_sql", formato="hive", consulta=q)
+        finally:
+            spark.stop()
+    # conexão do Supabase nova por consulta, com keepalive: uma conexão ociosa já morreu no meio do E10 e travou o cliente
+    pg_opts = {"autocommit": True, "connect_timeout": 15, "keepalives": 1, "keepalives_idle": 20, "keepalives_interval": 10, "keepalives_count": 3}
+    with MongoClient(os.environ["MONGO_RO_URI"]) as client:
+        db = client[os.environ["MONGO_DB"]]
+        for q in names:
+            pg = psycopg.connect(os.environ["SUPABASE_RO_URL"], **pg_opts)
+
+            def pg_explain():
+                return pg.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + queries[q]).fetchone()[0][0]["Execution Time"]
+
+            def mongo_explain():
+                plan = db.command({"explain": {"aggregate": SOURCE[q], "pipeline": PIPELINES[q], "cursor": {}, "allowDiskUse": True},
+                                   "verbosity": "executionStats"})
+                return mongo_server_ms(plan)
+
+            for tech, fn, ping, explain in (
+                    ("supabase", lambda: len(pg.execute(queries[q]).fetchall()), lambda: pg.execute("SELECT 1").fetchall(), pg_explain),
+                    ("mongodb", lambda: len(run(db, q)), lambda: db.command("ping"), mongo_explain)):
+                fields = {"experimento": exp, "tecnologia": tech, "consulta": q}
+                if exp == "E10":
+                    fields["latencia_rede_ms"] = median_ms(ping)
+                rows = measure(fn, reps)
+                note = ""
+                if exp == "E10":  # explain roda à parte, fora do tempo medido
+                    for r in rows:
+                        res = explain()
+                        r["tempo_servidor_ms"], src = (round(res, 3), "") if tech == "supabase" else (res[0], res[1])
+                        note = src
+                label(rows, f"servidor={note}" if note else "", **fields)
+            pg.close()
+
+
+def e9(reps: int) -> None:
+    cloud(reps, "E9")
+
+
+def e10(reps: int) -> None:
+    cloud(reps, "E10")
+
+
+def e12(reps: int) -> None:
+    """Consultas com e sem índices. Supabase: DROP INDEX dentro de transação com ROLLBACK; Mongo: drop_index e recria."""
+    psycopg, MongoClient, queries = cloud_env()
+    from pipelines import PIPELINES, SOURCE
+
+    qs = grid(["q01", "q04", "q09"])
+    # coleções que cada pipeline toca; q01 consulta a população por $lookup
+    colls = {"q01": ["agg_anual_municipio", "populacao"], "q04": ["internacoes"], "q09": ["internacoes"]}
+    list_idx = """SELECT i.schemaname || '.' || i.indexname FROM pg_indexes i WHERE i.schemaname = 'dw' AND i.tablename = ANY(%s)
+                  AND i.indexname NOT IN (SELECT conname FROM pg_constraint WHERE contype IN ('p', 'u'))"""
+    with psycopg.connect(os.environ["SUPABASE_DB_URL"], connect_timeout=15, keepalives=1, keepalives_idle=20, keepalives_interval=10, keepalives_count=3) as pg:
+        all_idx = lambda: sorted(r[0] for r in pg.execute("SELECT schemaname || '.' || indexname FROM pg_indexes WHERE schemaname = 'dw'").fetchall())  # noqa: E731
+        before = all_idx()
+        pg.rollback()
+        for q in qs:
+            tables = sorted(set(re.findall(r"dw\.(\w+)", queries[q])))
+            for mode in ("com_indices", "sem_indices"):
+                try:
+                    dropped = []
+                    if mode == "sem_indices":
+                        dropped = [r[0] for r in pg.execute(list_idx, (tables,)).fetchall()]
+                        for name in dropped:
+                            pg.execute(f"DROP INDEX {name}")
+                    rows = measure(lambda: len(pg.execute(queries[q]).fetchall()), reps)
+                finally:
+                    pg.rollback()  # desfaz os DROP INDEX; nenhum dado muda
+                label(rows, f"indices_removidos={len(dropped)}", experimento="E12", tecnologia="supabase", formato=mode, consulta=q)
+        assert all_idx() == before, "índices do Supabase diferentes do início"
+    with MongoClient(os.environ["MONGO_URI"]) as client:
+        db = client[os.environ["MONGO_DB"]]
+        before = {c: db[c].index_information() for c in {x for v in colls.values() for x in v}}
+        for q in qs:
+            for mode in ("com_indices", "sem_indices"):
+                dropped = 0
+                try:
+                    if mode == "sem_indices":
+                        for c in colls[q]:
+                            for name in [n for n in db[c].index_information() if n != "_id_"]:
+                                db[c].drop_index(name)
+                                dropped += 1
+                    # maxTimeMS: sem índice o $lookup do q01 pode não terminar; o servidor aborta em vez de ficar rodando órfão
+                    rows = measure(lambda: len(list(db[SOURCE[q]].aggregate(PIPELINES[q], allowDiskUse=True, maxTimeMS=300_000))), reps, timeout_s=330)
+                finally:
+                    for c in colls[q]:
+                        for name, spec in before[c].items():
+                            if name not in db[c].index_information():
+                                db[c].create_index(spec["key"], name=name)
+                label(rows, f"indices_removidos={dropped}", experimento="E12", tecnologia="mongodb", formato=mode, consulta=q)
+        now = {c: db[c].index_information() for c in before}
+        assert {c: {n: v["key"] for n, v in d.items()} for c, d in now.items()} == {c: {n: v["key"] for n, v in d.items()} for c, d in before.items()}, "índices do Mongo diferentes do início"
+
+
+EXPERIMENTS.update({"E9": e9, "E10": e10, "E12": e12, "E1": e1, "E2": e2, "E3": e3, "E4": e4, "E5": e5, "E6": e6, "E7": e7, "E8": e8})
 
 
 def main() -> None:

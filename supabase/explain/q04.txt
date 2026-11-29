@@ -1,0 +1,53 @@
+Finalize GroupAggregate  (cost=20112.80..20966.80 rows=5600 width=107) (actual time=426.521..433.141 rows=547 loops=1)
+  Group Key: m.uf, c.capitulo
+  Buffers: shared hit=8047
+  ->  Gather Merge  (cost=20112.80..20756.80 rows=5600 width=107) (actual time=426.497..431.583 rows=1085 loops=1)
+        Workers Planned: 1
+        Workers Launched: 1
+        Buffers: shared hit=8047
+        ->  Sort  (cost=19112.79..19126.79 rows=5600 width=107) (actual time=422.690..422.738 rows=542 loops=2)
+              Sort Key: m.uf, c.capitulo
+              Sort Method: quicksort  Memory: 113kB
+              Buffers: shared hit=8047
+              Worker 0:  Sort Method: quicksort  Memory: 114kB
+              ->  Partial HashAggregate  (cost=18680.16..18764.16 rows=5600 width=107) (actual time=421.266..421.742 rows=542 loops=2)
+                    Group Key: m.uf, c.capitulo
+                    Batches: 1  Memory Usage: 721kB
+                    Buffers: shared hit=8039
+                    Worker 0:  Batches: 1  Memory Usage: 721kB
+                    ->  Hash Join  (cost=245.29..14627.88 rows=324182 width=49) (actual time=2.291..282.957 rows=318501 loops=2)
+                          Hash Cond: (f.id_municipio_hosp = m.id_municipio)
+                          Buffers: shared hit=8039
+                          ->  Hash Join  (cost=33.98..13564.65 rows=324299 width=50) (actual time=0.125..208.452 rows=318501 loops=2)
+                                Hash Cond: (f.id_cid_capitulo = c.id_cid_capitulo)
+                                Buffers: shared hit=7895
+                                ->  Hash Join  (cost=2.79..12673.88 rows=325832 width=22) (actual time=0.089..138.565 rows=318501 loops=2)
+                                      Hash Cond: (f.id_tempo = t.id_tempo)
+                                      Buffers: shared hit=7893
+                                      ->  Parallel Seq Scan on fato_internacao f  (cost=0.00..11627.07 rows=374707 width=26) (actual time=0.015..35.252 rows=318501 loops=2)
+                                            Buffers: shared hit=7880
+                                      ->  Hash  (cost=2.04..2.04 rows=60 width=4) (actual time=0.048..0.049 rows=60 loops=2)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                            Buffers: shared hit=2
+                                            ->  Seq Scan on dim_tempo t  (cost=0.00..2.04 rows=60 width=4) (actual time=0.024..0.032 rows=60 loops=2)
+                                                  Filter: ((ano >= 2021) AND (ano <= 2025))
+                                                  Rows Removed by Filter: 9
+                                                  Buffers: shared hit=2
+                                ->  Hash  (cost=20.62..20.62 rows=846 width=36) (actual time=0.028..0.029 rows=21 loops=2)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=2
+                                      ->  Seq Scan on dim_cid_capitulo c  (cost=0.00..20.62 rows=846 width=36) (actual time=0.017..0.021 rows=21 loops=2)
+                                            Filter: (capitulo <> 'ignorado'::text)
+                                            Rows Removed by Filter: 1
+                                            Buffers: shared hit=2
+                          ->  Hash  (cost=141.66..141.66 rows=5571 width=7) (actual time=2.143..2.143 rows=5571 loops=2)
+                                Buckets: 8192  Batches: 1  Memory Usage: 282kB
+                                Buffers: shared hit=144
+                                ->  Seq Scan on dim_municipio m  (cost=0.00..141.66 rows=5571 width=7) (actual time=0.019..1.030 rows=5571 loops=2)
+                                      Filter: (uf <> 'ignorado'::text)
+                                      Rows Removed by Filter: 2
+                                      Buffers: shared hit=144
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.528 ms
+Execution Time: 433.318 ms

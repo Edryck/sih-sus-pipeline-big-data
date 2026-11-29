@@ -1,0 +1,61 @@
+Limit  (cost=18246.04..18246.09 rows=20 width=14) (actual time=271.455..277.381 rows=20 loops=1)
+  Buffers: shared hit=8189
+  ->  Sort  (cost=18246.04..18248.00 rows=784 width=14) (actual time=271.454..277.377 rows=20 loops=1)
+        Sort Key: (count(*)) DESC
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=8189
+        ->  Finalize GroupAggregate  (cost=18121.30..18225.18 rows=784 width=14) (actual time=270.899..277.255 rows=455 loops=1)
+              Group Key: mr.uf, mh.uf
+              Buffers: shared hit=8189
+              ->  Gather Merge  (cost=18121.30..18211.46 rows=784 width=14) (actual time=270.891..277.034 rows=716 loops=1)
+                    Workers Planned: 1
+                    Workers Launched: 1
+                    Buffers: shared hit=8189
+                    ->  Sort  (cost=17121.29..17123.25 rows=784 width=14) (actual time=267.441..267.468 rows=358 loops=2)
+                          Sort Key: mr.uf, mh.uf
+                          Sort Method: quicksort  Memory: 36kB
+                          Buffers: shared hit=8189
+                          Worker 0:  Sort Method: quicksort  Memory: 35kB
+                          ->  Partial HashAggregate  (cost=17075.76..17083.60 rows=784 width=14) (actual time=266.806..266.929 rows=358 loops=2)
+                                Group Key: mr.uf, mh.uf
+                                Batches: 1  Memory Usage: 73kB
+                                Buffers: shared hit=8181
+                                Worker 0:  Batches: 1  Memory Usage: 73kB
+                                ->  Hash Join  (cost=425.39..14808.23 rows=302338 width=6) (actual time=4.704..265.157 rows=3992 loops=2)
+                                      Hash Cond: (f.id_municipio_hosp = mh.id_municipio)
+                                      Join Filter: (mr.uf <> mh.uf)
+                                      Rows Removed by Join Filter: 314508
+                                      Buffers: shared hit=8181
+                                      ->  Hash Join  (cost=214.09..13741.14 rows=325715 width=7) (actual time=2.144..189.915 rows=318501 loops=2)
+                                            Hash Cond: (f.id_municipio_res = mr.id_municipio)
+                                            Buffers: shared hit=8026
+                                            ->  Hash Join  (cost=2.79..12673.88 rows=325832 width=8) (actual time=0.061..115.987 rows=318501 loops=2)
+                                                  Hash Cond: (f.id_tempo = t.id_tempo)
+                                                  Buffers: shared hit=7882
+                                                  ->  Parallel Seq Scan on fato_internacao f  (cost=0.00..11627.07 rows=374707 width=12) (actual time=0.009..31.266 rows=318501 loops=2)
+                                                        Buffers: shared hit=7880
+                                                  ->  Hash  (cost=2.04..2.04 rows=60 width=4) (actual time=0.039..0.040 rows=60 loops=2)
+                                                        Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                                        Buffers: shared hit=2
+                                                        ->  Seq Scan on dim_tempo t  (cost=0.00..2.04 rows=60 width=4) (actual time=0.019..0.027 rows=60 loops=2)
+                                                              Filter: ((ano >= 2021) AND (ano <= 2025))
+                                                              Rows Removed by Filter: 9
+                                                              Buffers: shared hit=2
+                                            ->  Hash  (cost=141.66..141.66 rows=5571 width=7) (actual time=2.058..2.058 rows=5571 loops=2)
+                                                  Buckets: 8192  Batches: 1  Memory Usage: 282kB
+                                                  Buffers: shared hit=144
+                                                  ->  Seq Scan on dim_municipio mr  (cost=0.00..141.66 rows=5571 width=7) (actual time=0.009..0.975 rows=5571 loops=2)
+                                                        Filter: (uf <> 'ignorado'::text)
+                                                        Rows Removed by Filter: 2
+                                                        Buffers: shared hit=144
+                                      ->  Hash  (cost=141.66..141.66 rows=5571 width=7) (actual time=2.089..2.090 rows=5571 loops=2)
+                                            Buckets: 8192  Batches: 1  Memory Usage: 282kB
+                                            Buffers: shared hit=144
+                                            ->  Seq Scan on dim_municipio mh  (cost=0.00..141.66 rows=5571 width=7) (actual time=0.023..1.016 rows=5571 loops=2)
+                                                  Filter: (uf <> 'ignorado'::text)
+                                                  Rows Removed by Filter: 2
+                                                  Buffers: shared hit=144
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.724 ms
+Execution Time: 277.467 ms

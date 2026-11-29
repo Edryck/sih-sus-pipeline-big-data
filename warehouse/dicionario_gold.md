@@ -50,6 +50,8 @@ Uma linha por internação. AIH de longa permanência (IDENT=5) fica de fora por
 | lat | double | Latitude do centróide | Malha municipal (gpkg), centróide em SIRGAS 2000 |
 | lon | double | Longitude do centróide | Malha municipal (gpkg) |
 
+O id `0` ("Ignorado ou exterior") vem da tabela de municípios com `uf`, `regiao`, `lat` e `lon` nulos; o `-1` usa `ignorado`.
+
 ## dim_cid_capitulo
 
 | Coluna | Tipo | Descrição | Origem |

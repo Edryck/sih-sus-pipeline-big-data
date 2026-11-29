@@ -1,0 +1,415 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "dw_sihsus.agg_anual_municipio",
+          "parsedQuery": {
+            "$and": [
+              {
+                "ano": {
+                  "$lte": 2025
+                }
+              },
+              {
+                "ano": {
+                  "$gte": 2021
+                }
+              },
+              {
+                "uf": {
+                  "$not": {
+                    "$in": [
+                      null,
+                      "ignorado"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "indexFilterSet": false,
+          "queryHash": "946760C5",
+          "planCacheShapeHash": "946760C5",
+          "planCacheKey": "729FEADD",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "ano": 1,
+              "id_municipio_res": 1,
+              "internacoes": 1,
+              "uf": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "ano": 1,
+                  "uf": 1
+                },
+                "indexName": "ano_1_uf_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "ano": [],
+                  "uf": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "ano": [
+                    "[2021, 2025]"
+                  ],
+                  "uf": [
+                    "[MinKey, null)",
+                    "(null, \"ignorado\")",
+                    "(\"ignorado\", MaxKey]"
+                  ]
+                }
+              }
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 27855,
+          "executionTimeMillis": 4151,
+          "totalKeysExamined": 27861,
+          "totalDocsExamined": 27855,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_SIMPLE",
+            "nReturned": 27855,
+            "executionTimeMillisEstimate": 45,
+            "works": 27861,
+            "advanced": 27855,
+            "needTime": 5,
+            "needYield": 0,
+            "saveState": 20,
+            "restoreState": 20,
+            "isEOF": 1,
+            "transformBy": {
+              "ano": 1,
+              "id_municipio_res": 1,
+              "internacoes": 1,
+              "uf": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "nReturned": 27855,
+              "executionTimeMillisEstimate": 42,
+              "works": 27861,
+              "advanced": 27855,
+              "needTime": 5,
+              "needYield": 0,
+              "saveState": 20,
+              "restoreState": 20,
+              "isEOF": 1,
+              "docsExamined": 27855,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 27855,
+                "executionTimeMillisEstimate": 21,
+                "works": 27861,
+                "advanced": 27855,
+                "needTime": 5,
+                "needYield": 0,
+                "saveState": 20,
+                "restoreState": 20,
+                "isEOF": 1,
+                "keyPattern": {
+                  "ano": 1,
+                  "uf": 1
+                },
+                "indexName": "ano_1_uf_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "ano": [],
+                  "uf": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "ano": [
+                    "[2021, 2025]"
+                  ],
+                  "uf": [
+                    "[MinKey, null)",
+                    "(null, \"ignorado\")",
+                    "(\"ignorado\", MaxKey]"
+                  ]
+                },
+                "keysExamined": 27861,
+                "seeks": 6,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 27855,
+      "executionTimeMillisEstimate": 55
+    },
+    {
+      "$lookup": {
+        "from": "populacao",
+        "as": "pop",
+        "let": {
+          "a": "$ano",
+          "m": "$id_municipio_res"
+        },
+        "pipeline": [
+          {
+            "$match": {
+              "$expr": {
+                "$and": [
+                  {
+                    "$eq": [
+                      "$ano",
+                      "$$a"
+                    ]
+                  },
+                  {
+                    "$eq": [
+                      "$id_municipio_res",
+                      "$$m"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "unwinding": {
+          "preserveNullAndEmptyArrays": false
+        }
+      },
+      "totalDocsExamined": 27852,
+      "totalKeysExamined": 27852,
+      "collectionScans": 0,
+      "indexesUsed": [
+        "ano_1_id_municipio_res_1"
+      ],
+      "nReturned": 27851,
+      "executionTimeMillisEstimate": 4148
+    },
+    {
+      "$group": {
+        "_id": {
+          "uf": "$uf",
+          "ano": "$ano"
+        },
+        "internacoes": {
+          "$sum": "$internacoes"
+        },
+        "populacao": {
+          "$sum": "$pop.populacao"
+        }
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "internacoes": 17280,
+        "populacao": 17280
+      },
+      "totalOutputDataSizeBytes": 70470,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "numBytesSpilledEstimate": 0,
+      "spilledRecords": 0,
+      "nReturned": 135,
+      "executionTimeMillisEstimate": 4151
+    },
+    {
+      "$project": {
+        "internacoes": true,
+        "populacao": true,
+        "uf": "$_id.uf",
+        "ano": "$_id.ano",
+        "taxa_100k": {
+          "$round": [
+            {
+              "$divide": [
+                {
+                  "$multiply": [
+                    "$internacoes",
+                    {
+                      "$const": 100000
+                    }
+                  ]
+                },
+                "$populacao"
+              ]
+            },
+            {
+              "$const": 1
+            }
+          ]
+        },
+        "_id": false
+      },
+      "nReturned": 135,
+      "executionTimeMillisEstimate": 4151
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "ano": 1,
+          "taxa_100k": -1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": 56835,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "nReturned": 135,
+      "executionTimeMillisEstimate": 4151
+    }
+  ],
+  "queryShapeHash": "A824CE8555CF5FDF5AFDE42A5A6BC697A78F1699E458728600A56C896BE31890",
+  "serverInfo": {
+    "host": "ac-2z9n8ll-shard-00-02.v11yxvb.mongodb.net",
+    "port": 27017,
+    "version": "8.0.39-patch-a3d00565977",
+    "gitVersion": "006f5e693ffeb7c76a8833334050a8ff648c2985"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 16793600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 33554432,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "agg_anual_municipio",
+    "pipeline": [
+      {
+        "$match": {
+          "ano": {
+            "$gte": 2021,
+            "$lte": 2025
+          },
+          "uf": {
+            "$nin": [
+              null,
+              "ignorado"
+            ]
+          }
+        }
+      },
+      {
+        "$lookup": {
+          "from": "populacao",
+          "let": {
+            "a": "$ano",
+            "m": "$id_municipio_res"
+          },
+          "pipeline": [
+            {
+              "$match": {
+                "$expr": {
+                  "$and": [
+                    {
+                      "$eq": [
+                        "$ano",
+                        "$$a"
+                      ]
+                    },
+                    {
+                      "$eq": [
+                        "$id_municipio_res",
+                        "$$m"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "as": "pop"
+        }
+      },
+      {
+        "$unwind": "$pop"
+      },
+      {
+        "$group": {
+          "_id": {
+            "uf": "$uf",
+            "ano": "$ano"
+          },
+          "internacoes": {
+            "$sum": "$internacoes"
+          },
+          "populacao": {
+            "$sum": "$pop.populacao"
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "uf": "$_id.uf",
+          "ano": "$_id.ano",
+          "internacoes": 1,
+          "populacao": 1,
+          "taxa_100k": {
+            "$round": [
+              {
+                "$divide": [
+                  {
+                    "$multiply": [
+                      "$internacoes",
+                      100000
+                    ]
+                  },
+                  "$populacao"
+                ]
+              },
+              1
+            ]
+          }
+        }
+      },
+      {
+        "$sort": {
+          "ano": 1,
+          "taxa_100k": -1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "dw_sihsus"
+  },
+  "ok": 1.0,
+  "$clusterTime": {
+    "clusterTime": "Timestamp(1795911058, 3)",
+    "signature": {
+      "hash": "b'\\rL\\xdd\\\\\\xc8\\xb2\\xc4\\xc7\\xcf\\x883\\x0cM\\x83\\xe6|\\x905S\\xd7'",
+      "keyId": 7677589100588695555
+    }
+  },
+  "operationTime": "Timestamp(1795911058, 3)"
+}

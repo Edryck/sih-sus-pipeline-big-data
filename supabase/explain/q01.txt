@@ -1,0 +1,26 @@
+Sort  (cost=1418.29..1418.71 rows=168 width=101) (actual time=21.451..21.461 rows=135 loops=1)
+  Sort Key: p.ano, (round(((sum(p.internacoes) * 100000.0) / sum(p.populacao)), 1)) DESC
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=416
+  ->  HashAggregate  (cost=1408.30..1412.08 rows=168 width=101) (actual time=21.219..21.313 rows=135 loops=1)
+        Group Key: p.ano, m.uf
+        Batches: 1  Memory Usage: 64kB
+        Buffers: shared hit=416
+        ->  Hash Join  (cost=211.30..1129.93 rows=27837 width=21) (actual time=2.095..13.532 rows=27851 loops=1)
+              Hash Cond: (p.id_municipio_res = m.id_municipio)
+              Buffers: shared hit=416
+              ->  Seq Scan on agg_anual_municipio p  (cost=0.00..845.48 rows=27847 width=22) (actual time=0.013..5.122 rows=27851 loops=1)
+                    Filter: ((populacao IS NOT NULL) AND (ano >= 2021) AND (ano <= 2025))
+                    Rows Removed by Filter: 5581
+                    Buffers: shared hit=344
+              ->  Hash  (cost=141.66..141.66 rows=5571 width=7) (actual time=2.074..2.075 rows=5571 loops=1)
+                    Buckets: 8192  Batches: 1  Memory Usage: 282kB
+                    Buffers: shared hit=72
+                    ->  Seq Scan on dim_municipio m  (cost=0.00..141.66 rows=5571 width=7) (actual time=0.019..0.966 rows=5571 loops=1)
+                          Filter: (uf <> 'ignorado'::text)
+                          Rows Removed by Filter: 2
+                          Buffers: shared hit=72
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.239 ms
+Execution Time: 21.539 ms

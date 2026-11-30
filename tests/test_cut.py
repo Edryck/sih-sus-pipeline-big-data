@@ -1,8 +1,11 @@
-import sys
+import importlib.util
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "spark"))
-from cut import make_cut  # noqa: E402
+# carrega pelo caminho: pôr spark/ no sys.path faz "import gold" pegar spark/gold.py nos outros testes
+_spec = importlib.util.spec_from_file_location("spark_cut", Path(__file__).resolve().parents[1] / "spark" / "cut.py")
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+make_cut = _mod.make_cut
 
 
 def _fact(spark):

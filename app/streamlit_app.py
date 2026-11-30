@@ -112,11 +112,14 @@ with tab_analises:
         names = {x["properties"]["id"]: x["properties"]["nome"] for x in gj["features"]}
         d["Município"] = d.id.map(names)
         d = d.dropna(subset=["taxa_100k"])
-        fig = px.choropleth(d, geojson=gj, locations="id", featureidkey="properties.id", color="taxa_100k",
-                            color_continuous_scale="Blues", hover_name="Município",
-                            hover_data={"id": False, "uf": True, "internacoes": ":,.0f", "taxa_100k": ":,.0f"},
-                            labels={"taxa_100k": "Internações por 100 mil hab.", "internacoes": "Internações", "uf": "UF"})
-        fig.update_geos(fitbounds="locations", visible=False)
+        # choropleth_map desenha em WebGL; o px.choropleth (SVG) travava o navegador com 5,5 mil municípios
+        fig = px.choropleth_map(d, geojson=gj, locations="id", featureidkey="properties.id", color="taxa_100k",
+                                map_style="white-bg", center={"lat": -15, "lon": -54}, zoom=2.7,
+                                # poucos municípios-polo passam de 30 mil; corta no p98 pra não lavar o resto do mapa
+                                color_continuous_scale="Blues", range_color=(0, d.taxa_100k.quantile(0.98)), hover_name="Município",
+                                hover_data={"id": False, "uf": True, "internacoes": ":,.0f", "taxa_100k": ":,.0f"},
+                                labels={"taxa_100k": "Internações por 100 mil hab.", "internacoes": "Internações", "uf": "UF"})
+        fig.update_traces(marker_line_width=0)
         fig.update_layout(**LAYOUT, height=560, separators=",.", coloraxis_colorbar_title="por 100 mil hab.")
         st.plotly_chart(fig, use_container_width=True)
         foot(source, secs)

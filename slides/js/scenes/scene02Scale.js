@@ -3,7 +3,7 @@ import { Stage } from "./stage.js";
 import { createDocumentMesh, createBed } from "../models.js";
 import { createGridFloor, createGlowPointsMaterial, createPointsGeometry, PALETTE } from "../materials.js";
 import { countUp } from "../ui.js";
-import { PART1 } from "../data/projectData.js";
+import { PART2 } from "../data/projectData.js";
 
 const COUNT = 4200;
 const COLS = 10;
@@ -69,12 +69,12 @@ export class SceneScale extends Stage {
     return `
       <p class="kicker">A dimensão do problema</p>
       <div class="mega">
-        <span class="mega-value" data-count="${PART1.records}">0</span>
+        <span class="mega-value" data-count="${PART2.rows}">0</span>
         <span class="mega-label">registros de internação</span>
       </div>
       <div class="mega-row">
         <div class="mega"><span class="mega-value" data-count="27">0</span><span class="mega-label">estados (UFs)</span></div>
-        <div class="mega"><span class="mega-value">2022 — 2024</span><span class="mega-label">36 meses</span></div>
+        <div class="mega"><span class="mega-value">${PART2.period}</span><span class="mega-label">69 meses (2026 parcial)</span></div>
       </div>
       <p class="body">O SUS produz uma quantidade expressiva de informações sobre internações hospitalares. Transformar esses registros em conhecimento exige processos robustos de coleta, integração, qualidade e análise de dados.</p>
       <p class="note"><b>Registro ≠ pessoa.</b> Cada linha é uma AIH (Autorização de Internação Hospitalar). A mesma pessoa pode gerar várias AIHs. Na tela, cada documento representa um bloco agregado de registros, não uma internação individual.</p>

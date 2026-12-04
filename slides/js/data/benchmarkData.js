@@ -14,7 +14,7 @@ export const EXPERIMENTS = [
       labels: ["10%", "25%", "50%", "100%"],
       series: [
         { name: "pandas", values: [2.22, 5.41, 12.27, null], color: "#E76F76" },
-        { name: "Spark local", values: [1.0, 1.41, 2.07, 4.08], color: "#5AD6A0" },
+        { name: "Spark local", values: [1.0, 1.4, 2.07, 4.08], color: "#5AD6A0" },
         { name: "Spark YARN", values: [1.92, 2.45, 3.86, 6.96], color: "#42A5D8" },
       ],
       note: "pandas em 100%: falha de memória (teto de 6 GB)",
@@ -26,9 +26,9 @@ export const EXPERIMENTS = [
     tools: "PySpark no YARN",
     task: "Mesma agregação nos dados completos com 1, 2 e 4 executores de 1 core.",
     hypothesis: "Mais executores reduzem o tempo, com ganho menor que o linear.",
-    result: "13,69 s → 8,87 s → 6,71 s. Speedup de 2,04× com 4 executores (eficiência de 51%).",
+    result: "13,68 s → 8,87 s → 6,71 s. Speedup de 2,04× com 4 executores (eficiência de 51%).",
     glyph: "nodes",
-    chart: { type: "bar", labels: ["1 exec.", "2 exec.", "4 exec."], series: [{ name: "tempo (s)", values: [13.69, 8.87, 6.71], color: "#42A5D8" }] },
+    chart: { type: "bar", labels: ["1 exec.", "2 exec.", "4 exec."], series: [{ name: "tempo (s)", values: [13.68, 8.87, 6.71], color: "#42A5D8" }] },
   },
   {
     id: "E3",

@@ -6,7 +6,7 @@ import { createStarfield } from "../models.js";
 import { PALETTE, createGlowPointsMaterial, createPointsGeometry } from "../materials.js";
 import { FlowStream, arcCurve, createFlowTube } from "../dataPipeline.js";
 import { fadeMaterial } from "../transitions.js";
-import { TOP_FLOWS, PART1 } from "../data/projectData.js";
+import { TOP_FLOWS, PART2 } from "../data/projectData.js";
 
 const SCALE = 0.5;
 
@@ -88,7 +88,7 @@ export class SceneConclusion extends Stage {
   copy() {
     return `
       <p class="kicker">Conclusão · dos registros à inteligência em saúde</p>
-      <h2 class="title" style="font-size:clamp(26px,3vw,44px)">${(PART1.records / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} milhões de registros.<br>27 estados.<br><em>Uma infraestrutura de dados</em> para compreender a saúde pública.</h2>
+      <h2 class="title" style="font-size:clamp(26px,3vw,44px)">${(PART2.rows / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} milhões de registros.<br>27 estados.<br><em>Uma infraestrutura de dados</em> para compreender a saúde pública.</h2>
       <ul class="list">
         <li><span>A preparação dos dados é fundamental para análises confiáveis.</span></li>
         <li><span>A arquitetura Bronze, Silver e Gold organiza o ciclo de vida dos dados.</span></li>

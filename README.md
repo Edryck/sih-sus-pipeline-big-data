@@ -2,8 +2,8 @@
 
 Pipeline sobre as internações do SUS (SIH/RD, DATASUS). A Parte 1 (2022–2024) fez coleta, EDA, limpeza, visualizações e Power BI numa máquina só. A Parte 2 amplia para jan/2021–set/2026 (77.486.517 linhas; 2026 parcial) e leva tudo para HDFS + Spark (Bronze, Silver e Gold), publica a Gold no Supabase e no MongoDB Atlas e serve um painel Streamlit, com testes de desempenho E1–E12.
 
-- Painel: [URL do painel — a preencher]
-- Relatório integrado: `reports/relatorio.pdf` (a Parte 1 completa está no Anexo A)
+- Painel: [https://sis-sus-big-data.streamlit.app/](https://sis-sus-big-data.streamlit.app/)
+- Relatório integrado: `reports/relatorio-parte-2.pdf` (a Parte 1 completa está no Anexo A)
 - Slides: `slides/index.html`
 
 ## Onde está cada entregável
@@ -11,7 +11,7 @@ Pipeline sobre as internações do SUS (SIH/RD, DATASUS). A Parte 1 (2022–2024
 | Item do PDF (Entregáveis finais) | Arquivo(s) |
 |---|---|
 | Notebooks numerados | `notebooks/01_ingestao.ipynb` … `06_visualizacoes.ipynb`; Parte 1 revisada em `notebooks/projeto_final.ipynb` |
-| Relatório (≤ 20 páginas sem anexos) | `reports/relatorio.md` → `reports/relatorio.pdf` / `.docx` |
+| Relatório (≤ 20 páginas sem anexos) | `reports/relatorio.md` → `reports/relatorio-parte-2.pdf` / `.docx` |
 | Painel Streamlit | `app/streamlit_app.py`, `app/data.py`, `app/requirements.txt`; link acima |
 | Apresentação (15 min) | `slides/index.html` (+ `slides/img/`) |
 | Código e scripts de ingestão | `src/coleta.py`, `hdfs/ingest.py` |
@@ -100,7 +100,7 @@ O E11 é a execução única das cargas do passo 6 (não repetida pela cota do A
 .venv/bin/streamlit run app/streamlit_app.py           # painel local
 ```
 
-Painel publicado: [URL do painel — a preencher]. O Supabase Free pausa após 7 dias sem uso: abrir o painel na véspera da apresentação.
+Painel publicado: [https://sis-sus-big-data.streamlit.app/](https://sis-sus-big-data.streamlit.app/). O Supabase Free pausa após 7 dias sem uso: abrir o painel na véspera da apresentação.
 
 ### Alternativa: Ngrok
 
@@ -212,12 +212,12 @@ Credenciais vão no `.env` (fora do git), seguindo o `.env.example`.
 
 - `notebooks/projeto_final.ipynb` seção 4: 9 gráficos com título calculado dos dados, salvos em `reports/figuras/` (o notebook inteiro roda em ~25 min).
 - `reports/tutorial_powerbi.md`: passo a passo do dashboard (VM, conexão no Postgres, modelo, DAX, 2 páginas, plano B por Samba).
-- `reports/relatorio.md` → `reports/relatorio.pdf`. Para gerar o PDF sem LaTeX:
+- `reports/relatorio.md` → `reports/relatorio-parte-2.pdf`. Para gerar o PDF sem LaTeX:
 
 ```bash
 cd reports
 ../.venv/lib/python3.12/site-packages/pypandoc/files/pandoc relatorio.md -s --css relatorio.css -o /tmp/relatorio.html
-../.venv/bin/python -c "import weasyprint; weasyprint.HTML('/tmp/relatorio.html', base_url='.').write_pdf('relatorio.pdf', stylesheets=['relatorio.css'])"
+../.venv/bin/python -c "import weasyprint; weasyprint.HTML('/tmp/relatorio.html', base_url='.').write_pdf('relatorio-parte-2.pdf', stylesheets=['relatorio.css'])"
 ```
 
 ## Reprodução de ponta a ponta

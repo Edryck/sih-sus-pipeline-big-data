@@ -7,7 +7,8 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 *.pdf
-!reports/relatorio.pdf
+!reports/relatorio-parte-1.pdf
+!reports/relatorio-parte-2.pdf
 !projeto-final-descrição-da-etapa-1.pdf
 
 

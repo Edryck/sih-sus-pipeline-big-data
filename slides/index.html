@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brazil Health Data Intelligence — Internações hospitalares do SUS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/scenes.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <div id="stage" aria-hidden="true"></div>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <header id="hud">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">BRAZIL HEALTH DATA INTELLIGENCE</span>
+    </div>
+    <div class="scene-indicator">
+      <span id="sceneNumber" class="mono">01</span>
+      <span class="divider">/</span>
+      <span class="mono muted">13</span>
+      <span id="sceneName" class="scene-name"></span>
+    </div>
+  </header>
+
+  <main id="copy" aria-live="polite"></main>
+
+  <section id="interactive" aria-label="Painel interativo"></section>
+
+  <nav id="controls" aria-label="Navegação da apresentação">
+    <button id="btnPrev" class="ctl" title="Cena anterior (←)" aria-label="Cena anterior">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button id="btnPause" class="ctl" title="Pausar animações (Espaço)" aria-label="Pausar animações">
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>
+    </button>
+    <button id="btnNext" class="ctl" title="Próxima cena (→)" aria-label="Próxima cena">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <span class="ctl-sep"></span>
+    <button id="btnAuto" class="ctl ctl-text" title="Apresentação automática (A)" aria-pressed="false">AUTO</button>
+    <button id="btnMenu" class="ctl" title="Cenas (M)" aria-label="Abrir menu de cenas">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <button id="btnFull" class="ctl" title="Tela cheia (F)" aria-label="Tela cheia">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </nav>
+
+  <div id="progress" aria-hidden="true">
+    <div id="progressTrack"></div>
+    <div id="progressFill"></div>
+    <div id="progressTicks"></div>
+  </div>
+
+  <aside id="menu" aria-hidden="true">
+    <div class="menu-head">
+      <span class="mono muted">ROTEIRO</span>
+      <button id="btnMenuClose" class="ctl" aria-label="Fechar menu">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ol id="menuList"></ol>
+    <p class="menu-keys mono">← → navegar · Espaço pausar · F tela cheia · A automático · M menu · 1–9, 0 cena</p>
+  </aside>
+
+  <div id="veil" aria-hidden="true"></div>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <span class="brand-mark big"></span>
+      <p class="loader-title">BRAZIL HEALTH DATA INTELLIGENCE</p>
+      <div class="loader-bar"><div id="loaderFill"></div></div>
+      <p id="loaderText" class="mono muted">preparando ambiente 3D</p>
+    </div>
+  </div>
+
+  <div id="fallback" hidden>
+    <div class="fallback-inner">
+      <p class="mono muted">WEBGL INDISPONÍVEL</p>
+      <h1>Internações hospitalares do SUS no Brasil</h1>
+      <p>Esta apresentação precisa de WebGL. Ative a aceleração de hardware do navegador ou abra em Chrome, Edge, Firefox ou Safari atualizados.</p>
+      <p class="muted">77.486.517 registros de internação (AIHs) · 27 UFs · jan/2021–set/2026 · DATASUS, IBGE e IPCA.</p>
+    </div>
+  </div>
+
+  <script src="dist/app.js"></script>
+</body>
+</html>
